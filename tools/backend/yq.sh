@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/yq.sh
-
 register yq "Mike Farah's yq YAML processor"
 
 install_yq() {

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/gh.sh
-
 register gh "GitHub CLI (official GitHub repository)"
 
 _gh_apt() {

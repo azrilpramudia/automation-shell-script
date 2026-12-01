@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/jq.sh
-
 register jq "jq JSON processor"
 
 install_jq() {

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/mongosh.sh
-
 register mongosh "MongoDB shell"
 
 install_mongosh() {

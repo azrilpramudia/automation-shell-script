@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/make-just.sh
-
 register make "GNU make task runner"
 register just "Just command runner"
 

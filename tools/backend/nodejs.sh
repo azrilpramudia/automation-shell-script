@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/nodejs.sh
-
 register nodejs "Node.js LTS managed with fnm"
 
 install_nodejs() {

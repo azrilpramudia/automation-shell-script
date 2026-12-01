@@ -6,10 +6,12 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/lib/common.sh"
 
-for f in "$ROOT"/tools/*.sh; do
+shopt -s globstar
+for f in "$ROOT"/tools/**/*.sh; do
   [ -e "$f" ] || continue
   source "$f"
 done
+shopt -u globstar
 
 usage() {
   cat <<'EOF'

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/k6.sh
-
 register k6 "Grafana k6 load testing"
 
 _k6_apt() {

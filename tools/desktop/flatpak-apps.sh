@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/flatpak-apps.sh: GUI applications from Flathub
-
 register discord  "Discord (Flatpak)"
 register telegram "Telegram Desktop (Flatpak)"
 register spotify  "Spotify (Flatpak)"

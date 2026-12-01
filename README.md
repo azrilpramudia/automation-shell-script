@@ -9,7 +9,7 @@ Supports the **Debian** and **Red Hat (Fedora)** families.
 ## Features
 
 - Interactive checklist menu (`whiptail`) and non-interactive modes.
-- One file per tool, so adding or fixing a tool does not affect the others.
+- Installer scripts are grouped by category; related tools may share a script.
 - Preset profiles: `backend`, `devops`, `network`, `sysadmin`, `iot`, `general`.
 - Idempotent: safe to run repeatedly; installed tools are skipped.
 - A failure in one tool does not stop the others; failures are reported in the summary.
@@ -83,7 +83,7 @@ my-setup/
 ├── bootstrap.sh        # first script to run on a new operating system
 ├── install.sh          # entry point: menu and CLI options
 ├── lib/common.sh       # distribution detection, pkg_install, register, logging
-├── tools/              # one file per tool (go.sh, docker.sh, ...)
+├── tools/              # installers grouped into backend/, development/, desktop/, system/, and config/
 ├── profiles/           # profile tool lists (backend.txt, ...)
 ├── dotfiles/           # nvim, tmux, rofi, zsh (for Stow)
 ├── docs/               # tool catalog and notes
@@ -94,7 +94,7 @@ my-setup/
 
 ## Adding a tool
 
-Create a file in `tools/`, for example `tools/ripgrep.sh`:
+Create a file in the appropriate category, for example `tools/development/ripgrep.sh`:
 
 ```bash
 register ripgrep "ripgrep: fast text search"
@@ -124,7 +124,8 @@ Do not test on your primary laptop first.
 Linting:
 
 ```bash
-shellcheck install.sh bootstrap.sh lib/*.sh tools/*.sh
+shellcheck install.sh bootstrap.sh lib/*.sh
+find tools -type f -name '*.sh' -print0 | xargs -0 shellcheck
 ```
 
 ## Tested distributions

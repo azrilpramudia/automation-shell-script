@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/neovim.sh
-
 register neovim "Neovim: terminal editor (official GitHub tarball)"
 
 install_neovim() {

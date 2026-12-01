@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/vscode.sh
-
 register vscode "Visual Studio Code (official Microsoft repository)"
 
 _vscode_apt() {

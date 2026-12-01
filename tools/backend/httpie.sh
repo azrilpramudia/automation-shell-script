@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/httpie.sh
-
 register httpie "HTTPie command-line HTTP client"
 
 install_httpie() {

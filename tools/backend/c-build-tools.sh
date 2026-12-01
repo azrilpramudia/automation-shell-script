@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/c-build-tools.sh
-
 register c-build-tools "C compiler, build tools, and GDB"
 
 install_c_build_tools() {

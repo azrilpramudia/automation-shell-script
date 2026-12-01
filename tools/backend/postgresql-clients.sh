@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/postgresql-clients.sh
-
 register psql "PostgreSQL command-line client"
 register pgcli "PostgreSQL client with interactive completion"
 

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/buf.sh
-
 register buf "Buf Protocol Buffers toolchain"
 
 install_buf() {

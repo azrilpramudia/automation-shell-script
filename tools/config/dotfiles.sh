@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/dotfiles.sh
-
 register dotfiles "Personal dotfiles: clone the repository (HTTPS) and symlink files into \$HOME"
 
 DOTFILES_REPO="${DOTFILES_REPO:-https://github.com/azrilpramudia/dotfiles.git}"

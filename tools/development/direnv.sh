@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/direnv.sh
-
 register direnv "Per-directory environment variable manager"
 
 install_direnv() {

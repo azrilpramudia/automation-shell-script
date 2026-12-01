@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/redis-cli.sh
-
 register redis-cli "Redis command-line client"
 
 install_redis_cli() {

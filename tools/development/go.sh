@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/go.sh
-
 register go "Go: language and toolchain (official go.dev tarball)"
 
 install_go() {

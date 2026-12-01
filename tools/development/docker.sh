@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/docker.sh
-
 register docker "Docker Engine + Compose + Buildx (official docker-ce repository)"
 
 _docker_apt() {

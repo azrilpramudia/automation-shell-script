@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/go-tools.sh
-
 register gopls "Go language server"
 register delve "Go debugger"
 register golangci-lint "Go linter"

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/zsh.sh
-
 register zsh "zsh + autosuggestions + syntax highlighting; set as the default shell"
 
 install_zsh() {

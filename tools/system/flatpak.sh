@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/flatpak.sh
-
 register flatpak "Flatpak + Flathub remote (prerequisite for GUI applications)"
 
 install_flatpak() {

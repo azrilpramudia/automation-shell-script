@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/nginx.sh
-
 register nginx "Nginx web server and reverse proxy"
 
 install_nginx() {

@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/hurl.sh
-
 register hurl "Hurl: file-based HTTP testing"
 
 install_hurl() {
