@@ -2,7 +2,7 @@
 # shellcheck disable=SC2329
 # tools/vscode.sh
 
-register vscode "Visual Studio Code (repo resmi Microsoft)"
+register vscode "Visual Studio Code (official Microsoft repository)"
 
 _vscode_apt() {
   pkg_install ca-certificates curl
@@ -22,7 +22,7 @@ EOF
 
   run "${SUDO[@]}" bash -c 'echo "code code/add-microsoft-repo boolean false" | debconf-set-selections'
 
-  pkg_refresh    # repo baru, paksa apt-get update
+  pkg_refresh    # Refresh package metadata after adding the repository.
   pkg_install code
 }
 
@@ -43,14 +43,14 @@ EOF
 
 install_vscode() {
   if [ "${FORCE:-0}" != 1 ] && have code; then
-    ok "vscode sudah ada, dilewati"
+    ok "VS Code is already installed; skipping"
     return 0
   fi
-  log "Memasang VS Code"
+  log "Installing VS Code"
   if [ "$PM" = apt ]; then
     _vscode_apt
   else
     _vscode_dnf
   fi
-  ok "VS Code terpasang"
+  ok "VS Code installed"
 }

@@ -2,15 +2,15 @@
 # shellcheck disable=SC2329
 # tools/flatpak.sh
 
-register flatpak "Flatpak + remote Flathub (dasar untuk aplikasi GUI)"
+register flatpak "Flatpak + Flathub remote (prerequisite for GUI applications)"
 
 install_flatpak() {
   if [ "${FORCE:-0}" != 1 ] && have flatpak \
      && flatpak remotes --system 2>/dev/null | grep -qw flathub; then
-    ok "flatpak dan Flathub sudah ada, dilewati"
+    ok "Flatpak and Flathub are already set up; skipping"
     return 0
   fi
   flatpak_setup
-  warn "Logout lalu login lagi agar aplikasi Flatpak muncul di menu aplikasi"
+  warn "Log out and back in for Flatpak applications to appear in the application menu"
   ok "Flatpak siap"
 }

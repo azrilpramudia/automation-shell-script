@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2329
-# tools/flatpak-apps.sh: aplikasi GUI dari Flathub
+# tools/flatpak-apps.sh: GUI applications from Flathub
 
 register discord  "Discord (Flatpak)"
 register telegram "Telegram Desktop (Flatpak)"
@@ -10,7 +10,7 @@ register godot    "Godot Engine (Flatpak)"
 register dbeaver  "DBeaver Community (Flatpak)"
 register bruno    "Bruno: klien API (Flatpak)"
 register zoom     "Zoom (Flatpak)"
-register vlc      "VLC (Flatpak, codec lengkap tanpa RPM Fusion)"
+register vlc      "VLC (Flatpak, complete codec support without RPM Fusion)"
 
 install_discord()  { flatpak_app com.discordapp.Discord; }
 install_telegram() { flatpak_app org.telegram.desktop; }

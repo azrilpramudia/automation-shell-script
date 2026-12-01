@@ -1,32 +1,32 @@
 # my-setup
 
-Installer otomatis untuk lingkungan kerja Linux pribadi. Setelah install ulang OS, cukup jalankan satu perintah, pilih tools lewat menu centang (atau pakai preset), dan semuanya terpasang tanpa setup manual.
+An automated installer for a personal Linux workstation. After reinstalling the operating system, run one command, choose tools from a checklist (or use a preset), and install everything without manual setup.
 
-Mendukung keluarga **Debian** dan keluarga **Red Hat (Fedora)**.
+Supports the **Debian** and **Red Hat (Fedora)** families.
 
-> **Status:** dalam pengembangan (draft). Isi dokumen ini adalah rencana dan akan diperbarui seiring script selesai. Lihat [PRD.md](PRD.md) untuk tujuan, scope, dan keputusan.
+> **Status:** In development (draft). This document describes the plan and will be updated as the scripts are completed. See [PRD.md](PRD.md) for the goals, scope, and decisions.
 
-## Fitur
+## Features
 
-- Menu checklist interaktif (`whiptail`) dan mode non-interaktif.
-- Satu tool = satu file, jadi menambah atau memperbaiki tool tidak mengganggu yang lain.
-- Preset profile: `backend`, `devops`, `network`, `sysadmin`, `iot`.
-- Idempotent: aman dijalankan berulang, tool yang sudah ada dilewati.
-- Satu tool gagal tidak menghentikan yang lain, kegagalan dilaporkan di akhir.
-- Langkah pasca-install otomatis (grup `docker` dan `dialout`, udev rules, PATH Go, shell zsh).
-- Dotfiles dikelola dengan GNU Stow.
+- Interactive checklist menu (`whiptail`) and non-interactive modes.
+- One file per tool, so adding or fixing a tool does not affect the others.
+- Preset profiles: `backend`, `devops`, `network`, `sysadmin`, `iot`, `general`.
+- Idempotent: safe to run repeatedly; installed tools are skipped.
+- A failure in one tool does not stop the others; failures are reported in the summary.
+- Automated post-install steps (the `docker` and `dialout` groups, udev rules, Go PATH, and zsh).
+- Dotfiles managed with GNU Stow.
 
-## Cara install
+## Installation
 
-Di OS yang baru diinstal:
+On a newly installed operating system:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/<username>/my-setup/main/bootstrap.sh | bash
 ```
 
-`bootstrap.sh` memasang `git`, `curl`, dan `whiptail` (Fedora: `newt`), meng-clone repo ini, lalu menjalankan `install.sh`.
+`bootstrap.sh` installs `git`, `curl`, and `whiptail` (`newt` on Fedora), clones this repository, and then runs `install.sh`.
 
-Atau manual:
+Or install manually:
 
 ```bash
 git clone https://github.com/<username>/my-setup.git
@@ -34,91 +34,92 @@ cd my-setup
 ./install.sh
 ```
 
-> Sebelum menjalankan script apa pun dari internet, baca isinya dulu.
+> Before running any script from the internet, read its contents first.
 
-## Cara pakai
+## Usage
 
 ```bash
-./install.sh                     # menu checklist interaktif
-./install.sh --only go,docker    # pasang tool tertentu tanpa menu
-./install.sh --profile backend   # pakai preset
-./install.sh --all               # pasang semuanya
-./install.sh --dry-run --only go # hanya tampilkan yang akan dijalankan
+./install.sh                     # interactive checklist menu
+./install.sh --only go,docker    # install selected tools without the menu
+./install.sh --profile backend   # use a preset
+./install.sh --all               # install everything
+./install.sh --dry-run --only go # print commands without running them
 ```
 
-Setelah selesai, login ulang agar perubahan grup dan shell berlaku, lalu restore dotfiles:
+After installation, log in again for group and shell changes to take effect, then restore dotfiles:
 
 ```bash
 cd dotfiles && stow nvim tmux rofi zsh
 ```
 
-## Profile
+## Profiles
 
-| Profile    | Isi (contoh)                                                                                                |
+| Profile    | Contents (examples)                                                                                         |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `backend`  | Go, Node.js (fnm), VS Code, Neovim, tmux, Docker, DBeaver, Bruno, `sqlc`, `golang-migrate`, `gh`, `lazygit` |
 | `devops`   | Docker, `kubectl`, `k9s`, `kind`, `ansible`, `trivy`, `lazydocker`, `opentofu`                              |
 | `network`  | `mtr`, `nmap`, `tcpdump`, Wireshark, `iperf3`, `picocom`, `containerlab`, Tailscale, WARP                   |
 | `sysadmin` | `btop`, `fail2ban`, `restic`, `rsync`, `ncdu`, KVM/virt-manager, `cockpit`                                  |
 | `iot`      | Arduino IDE 2, MQTT Explorer, Winbox                                                                        |
+| `general`  | Flatpak, Discord, Telegram, Spotify, Obsidian, VLC, Zoom                                                    |
 
-Daftar lengkap (129 tool) beserta cara install, catatan Debian/Fedora, prioritas, dan status ada di [`docs/installer-linux-semua-tools.xlsx`](docs/installer-linux-semua-tools.xlsx).
+The complete list of 129 tools, including installation method, Debian/Fedora notes, priority, and status, is in [`docs/linux-installer-tool-catalog.xlsx`](docs/linux-installer-tool-catalog.xlsx).
 
-## Cara install per jenis tool
+## Installation methods by tool type
 
-| Jenis                   | Cara                                          | Contoh                                                             |
-| ----------------------- | --------------------------------------------- | ------------------------------------------------------------------ |
-| Aplikasi GUI            | Flatpak                                       | Discord, Telegram, Spotify, Obsidian, Godot, DBeaver, Zoom         |
-| Toolchain developer     | Tarball / version manager resmi               | Go, Node.js (fnm), Neovim                                          |
-| Tool dengan repo vendor | Repo apt/dnf resmi                            | Docker, VS Code, Chrome, Edge, WARP, Tailscale                     |
-| Tool dari GitHub        | Paket `.deb`/`.rpm` atau binary dari releases | RustDesk, MQTT Explorer, Mister Download Manager, `k9s`, `lazygit` |
-| Tool umum               | Repo distro (apt/dnf)                         | tmux, nginx, VLC, `ripgrep`, `htop`                                |
-| Khusus                  | AppImage + setup manual                       | Arduino IDE 2                                                      |
+| Type                    | Method                                     | Examples                                                           |
+| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| GUI applications        | Flatpak                                    | Discord, Telegram, Spotify, Obsidian, Godot, DBeaver, Zoom         |
+| Developer toolchains    | Official tarballs / version managers       | Go, Node.js (fnm), Neovim                                          |
+| Vendor-repository tools | Official apt/dnf repositories              | Docker, VS Code, Chrome, Edge, WARP, Tailscale                     |
+| GitHub releases         | `.deb`/`.rpm` packages or release binaries | RustDesk, MQTT Explorer, Mister Download Manager, `k9s`, `lazygit` |
+| General tools           | Distribution repositories (apt/dnf)        | tmux, nginx, VLC, `ripgrep`, `htop`                                |
+| Specialized tools       | AppImage + manual setup                    | Arduino IDE 2                                                      |
 
-## Struktur repo
+## Repository structure
 
 ```
 my-setup/
-├── bootstrap.sh        # dijalankan pertama di OS baru
-├── install.sh          # entry point: menu + flag
-├── lib/common.sh       # deteksi distro, pkg_install, register, log
-├── tools/              # satu file per tool (go.sh, docker.sh, ...)
-├── profiles/           # daftar tool per profile (backend.txt, ...)
-├── dotfiles/           # nvim, tmux, rofi, zsh (untuk Stow)
-├── docs/               # daftar tool dan catatan
-├── test.sh             # tes di container Debian dan Fedora
+├── bootstrap.sh        # first script to run on a new operating system
+├── install.sh          # entry point: menu and CLI options
+├── lib/common.sh       # distribution detection, pkg_install, register, logging
+├── tools/              # one file per tool (go.sh, docker.sh, ...)
+├── profiles/           # profile tool lists (backend.txt, ...)
+├── dotfiles/           # nvim, tmux, rofi, zsh (for Stow)
+├── docs/               # tool catalog and notes
+├── test.sh             # tests in Debian and Fedora containers
 ├── PRD.md
 └── README.md
 ```
 
-## Menambah tool baru
+## Adding a tool
 
-Buat file di `tools/`, misalnya `tools/ripgrep.sh`:
+Create a file in `tools/`, for example `tools/ripgrep.sh`:
 
 ```bash
-register ripgrep "ripgrep: pencarian teks cepat"
+register ripgrep "ripgrep: fast text search"
 
 install_ripgrep() {
-  have rg && { log "ripgrep sudah ada, skip"; return; }
+  have rg && { log "ripgrep is already installed; skipping"; return; }
   pkg_install ripgrep
 }
 ```
 
-Aturannya:
+Guidelines:
 
-- `register <nama> "<deskripsi>"` membuat tool muncul di menu.
-- Fungsi bernama `install_<nama>` melakukan pemasangan.
-- Cek dulu dengan `have` supaya idempotent.
-- Bedakan apt dan dnf di dalam fungsi hanya jika perlu (`if [ "$PM" = apt ]`).
-- Tambahkan nama tool ke file di `profiles/` kalau ingin masuk preset.
+- `register <name> "<description>"` adds the tool to the menu.
+- The `install_<name>` function performs the installation.
+- Check with `have` first to keep the installation idempotent.
+- Handle apt and dnf separately only when needed (`if [ "$PM" = apt ]`).
+- Add the tool name to a file in `profiles/` to include it in a preset.
 
-## Pengujian
+## Testing
 
-Jangan menguji pertama kali di laptop utama.
+Do not test on your primary laptop first.
 
-1. **Tahap cepat**: `./test.sh` menjalankan installer di container `debian:13` dan `fedora:latest`. Menangkap salah nama paket dan sintaks.
-2. **Tahap penuh**: VM Debian dan Fedora bersih dengan snapshot `clean-install` (jaringan NAT, tanpa shared folder). Jalankan installer, cek hasilnya, jalankan sekali lagi untuk tes idempotent, lalu revert snapshot setiap kali ada perbaikan.
-3. **Laptop asli**: setelah lolos di VM, dengan data dan dotfiles sudah di-backup. Cek manual untuk yang tidak bisa dites di VM: board Arduino/ESP32 lewat USB, driver Wi-Fi/GPU, suspend dan baterai.
+1. **Quick stage:** `./test.sh` runs the installer in `debian:13` and `fedora:latest` containers. It catches incorrect package names and syntax errors.
+2. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run the installer, check the results, run it again to test idempotency, then revert the snapshot after each fix.
+3. **Physical laptop:** proceed only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 
 Linting:
 
@@ -126,21 +127,21 @@ Linting:
 shellcheck install.sh bootstrap.sh lib/*.sh tools/*.sh
 ```
 
-## Distro yang dites
+## Tested distributions
 
-| Distro | Versi  | Status      |
-| ------ | ------ | ----------- |
-| Debian | latest | belum dites |
-| Fedora | latest | belum dites |
+| Distribution | Version | Status     |
+| ------------ | ------- | ---------- |
+| Debian       | latest  | Not tested |
+| Fedora       | latest  | Not tested |
 
-## Catatan dan batasan
+## Notes and limitations
 
-- Mister Download Manager: build Linux (`.deb`/`.rpm`/AppImage) tersedia di GitHub releases tetapi masih berlabel experimental. Cadangan: Motrix atau aria2 + AriaNg.
-- Flatpak Zoom dan Discord kadang bermasalah dengan screen sharing di Wayland. Fallback: `.deb`/`.rpm` resmi.
-- Zsh tidak membaca `~/.profile`. PATH Go ditulis ke `~/.zshrc` atau `~/.zprofile`.
-- Untuk Arduino/ESP32, user perlu masuk grup `dialout` (Fedora: `dialout`/`uucp`) dan butuh login ulang.
-- Fedora membutuhkan RPM Fusion untuk codec VLC lengkap (atau pakai Flatpak).
+- Mister Download Manager: Linux builds (`.deb`/`.rpm`/AppImage) are available in GitHub releases but are still marked experimental. Alternatives: Motrix or aria2 + AriaNg.
+- Flatpak Zoom and Discord may have screen-sharing issues on Wayland. Fallback: the official `.deb`/`.rpm` packages.
+- Zsh does not read `~/.profile`. Add the Go PATH to `~/.zshrc` or `~/.zprofile`.
+- For Arduino/ESP32, the user must be in the `dialout` group (`dialout`/`uucp` on Fedora) and log in again.
+- Fedora requires RPM Fusion for full VLC codec support (or use Flatpak).
 
-## Lisensi
+## License
 
-Belum ditentukan.
+Not yet specified.

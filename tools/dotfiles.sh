@@ -2,12 +2,12 @@
 # shellcheck disable=SC2329
 # tools/dotfiles.sh
 
-register dotfiles "Dotfiles pribadi: clone repo (HTTPS) lalu symlink ke \$HOME"
+register dotfiles "Personal dotfiles: clone the repository (HTTPS) and symlink files into \$HOME"
 
 DOTFILES_REPO="${DOTFILES_REPO:-https://github.com/azrilpramudia/dotfiles.git}"
 DOTFILES_DIR="${DOTFILES_DIR:-$HOME/.dotfiles}"
 
-# "sumber di repo|tujuan relatif terhadap $HOME"
+# "repository source|destination relative to $HOME"
 DOTFILE_LINKS=(
   "bash/.bashrc|.bashrc"
   "zsh/zshrc|.zshrc"
@@ -28,22 +28,22 @@ install_dotfiles() {
 
   if [ -d "$DOTFILES_DIR/.git" ]; then
     if [ -n "$(git -C "$DOTFILES_DIR" status --porcelain)" ]; then
-      warn "Ada perubahan lokal di $DOTFILES_DIR, git pull dilewati"
+      warn "Local changes found in $DOTFILES_DIR; skipping git pull"
     else
       run git -C "$DOTFILES_DIR" pull --ff-only
     fi
   elif [ -e "$DOTFILES_DIR" ]; then
-    warn "$DOTFILES_DIR sudah ada tapi bukan repo git"
+    warn "$DOTFILES_DIR already exists but is not a Git repository"
     return 1
   else
     log "Clone $DOTFILES_REPO"
     run git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
-    log "Remote memakai HTTPS. Kalau kunci SSH sudah siap: git -C $DOTFILES_DIR remote set-url origin git@github.com:azrilpramudia/dotfiles.git"
+    log "The remote uses HTTPS. If your SSH key is ready, switch it with: git -C $DOTFILES_DIR remote set-url origin git@github.com:azrilpramudia/dotfiles.git"
   fi
 
   local entry src dst failed=0
 
-  # Dry-run di mesin yang repo-nya belum ada: tampilkan rencana saja
+  # On a dry run with no local clone, print the plan only.
   if [ "$DRY_RUN" = 1 ] && [ ! -d "$DOTFILES_DIR" ]; then
     for entry in "${DOTFILE_LINKS[@]}"; do
       printf '\033[0;36m[dry-run]\033[0m link %s -> ~/%s\n' "${entry%%|*}" "${entry#*|}"
@@ -57,6 +57,6 @@ install_dotfiles() {
     link_file "$DOTFILES_DIR/$src" "$HOME/$dst" || failed=1
   done
 
-  [ "$failed" = 0 ] || { warn "Sebagian link gagal"; return 1; }
-  ok "Dotfiles terpasang. Config lama (jika ada) dipindah ke $BACKUP_DIR"
+  [ "$failed" = 0 ] || { warn "Some symlinks failed"; return 1; }
+  ok "Dotfiles installed. Existing configuration (if any) was moved to $BACKUP_DIR"
 }

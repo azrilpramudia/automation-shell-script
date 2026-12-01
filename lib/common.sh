@@ -22,34 +22,34 @@ run() {
   fi
 }
 
-# ---------- Deteksi distro ----------
-[ -r /etc/os-release ] || die "/etc/os-release tidak ditemukan, distro tidak dikenali"
+# ---------- Distribution detection ----------
+[ -r /etc/os-release ] || die "/etc/os-release not found; unable to identify the distribution"
 
 . /etc/os-release
 
 case " ${ID:-} ${ID_LIKE:-} " in
   *" debian "*|*" ubuntu "*)           PM=apt ;;
   *" fedora "*|*" rhel "*|*" centos "*) PM=dnf ;;
-  *) die "Distro tidak didukung: ${PRETTY_NAME:-unknown}" ;;
+  *) die "Unsupported distribution: ${PRETTY_NAME:-unknown}" ;;
 esac
 
 # ---------- sudo ----------
 SUDO=()
 if [ "$(id -u)" -ne 0 ]; then
-  have sudo || die "sudo tidak ditemukan dan kamu bukan root"
+  have sudo || die "sudo is not installed and you are not root"
   SUDO=(sudo)
 fi
 
-# ---------- Arsitektur ----------
+# ---------- Architecture ----------
 get_arch() {
   case "$(uname -m)" in
     x86_64)  echo amd64 ;;
     aarch64) echo arm64 ;;
-    *) die "Arsitektur tidak didukung: $(uname -m)" ;;
+    *) die "Unsupported architecture: $(uname -m)" ;;
   esac
 }
 
-# ---------- Penanda lintas-tool ----------
+# ---------- Cross-tool markers ----------
 _STATE_DIR="${_STATE_DIR:-${TMPDIR:-/tmp}/my-setup-state.$$}"
 mkdir -p "$_STATE_DIR"
 done_once() { [ -e "$_STATE_DIR/$1" ]; }
@@ -72,31 +72,31 @@ pkg_install() {
   fi
 }
 
-# ---------- Registrasi tool ----------
+# ---------- Tool registration ----------
 TOOLS=()
 declare -A DESC
 register() {
   TOOLS+=("$1")
   DESC["$1"]="$2"
 }
-# ---------- Tulis baris ke file hanya jika belum ada ----------
+# ---------- Append a line to a file only if it is not already present ----------
 append_once() {
   local file="$1" line="$2"
   if [ -f "$file" ] && grep -qxF -- "$line" "$file"; then
     return 0
   fi
   if [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m tambah ke %s: %s\n' "$file" "$line"
+    printf '\033[0;36m[dry-run]\033[0m append to %s: %s\n' "$file" "$line"
     return 0
   fi
   printf '%s\n' "$line" >> "$file"
 }
 
-# ---------- Tulis file milik root dari stdin ----------
+# ---------- Write a root-owned file from stdin ----------
 write_root_file() {
   local path="$1"
   if [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m tulis file %s:\n' "$path"
+    printf '\033[0;36m[dry-run]\033[0m write file %s:\n' "$path"
     sed 's/^/    | /'
     return 0
   fi
@@ -112,30 +112,30 @@ flatpak_setup() {
   mark_done flatpak-ready
 }
 
-# flatpak_app <app-id>: pasang satu aplikasi dari Flathub (idempotent)
+# flatpak_app <app-id>: install one application from Flathub (idempotent)
 flatpak_app() {
   local id="$1"
   if [ "${FORCE:-0}" != 1 ] && have flatpak && flatpak info "$id" >/dev/null 2>&1; then
-    ok "$id sudah ada, dilewati"
+    ok "$id is already installed; skipping"
     return 0
   fi
   flatpak_setup
-  log "Memasang $id (Flatpak)"
+  log "Installing $id (Flatpak)"
   run "${SUDO[@]}" flatpak install --system -y --noninteractive flathub "$id"
 }
 
-# ---------- Symlink idempotent dengan backup ----------
-# Satu folder backup per eksekusi install.sh
+# ---------- Idempotent symlinks with backups ----------
+# Use one backup directory per install.sh run.
 BACKUP_DIR="${BACKUP_DIR:-$HOME/.my-setup-backup/$(date +%Y%m%d-%H%M%S)}"
 
-# link_file <sumber> <tujuan>: buat symlink tujuan -> sumber.
-# Sudah benar = dilewati. Sudah ada file/folder lain = dipindah ke BACKUP_DIR.
+# link_file <source> <destination>: create a destination -> source symlink.
+# Skip correct links; move any other existing file or directory to BACKUP_DIR.
 link_file() {
   local src="$1" dst="$2" rel
-  [ -e "$src" ] || { warn "Sumber tidak ada: $src"; return 1; }
+  [ -e "$src" ] || { warn "Source does not exist: $src"; return 1; }
 
   if [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$(readlink -f "$src")" ]; then
-    ok "link sudah benar: $dst"
+    ok "Link is already correct: $dst"
     return 0
   fi
 
@@ -146,14 +146,9 @@ link_file() {
     rel="${rel#/}"
     run mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
     run mv "$dst" "$BACKUP_DIR/$rel"
-    log "Backup: $dst -> $BACKUP_DIR/$rel"
+    log "Backed up: $dst -> $BACKUP_DIR/$rel"
   fi
 
   run ln -s "$src" "$dst"
-  ok "link: $dst -> $src"
+  ok "Linked: $dst -> $src"
 }
-
-  run mkdir -p "$(dirname "$dst")" || return 1
-    run mkdir -p "$BACKUP_DIR/$(dirname "$rel")" || return 1
-    run mv "$dst" "$BACKUP_DIR/$rel" || return 1
-  run ln -s "$src" "$dst" || return 1

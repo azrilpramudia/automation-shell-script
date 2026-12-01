@@ -5,9 +5,9 @@ register tmux "tmux: terminal multiplexer"
 
 install_tmux() {
   if have tmux; then
-    ok "tmux sudah ada, dilewati"
+    ok "tmux is already installed; skipping"
     return 0
   fi
-  log "Memasang tmux"
+  log "Installing tmux"
   pkg_install tmux
 }

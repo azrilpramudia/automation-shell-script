@@ -1,134 +1,134 @@
-# PRD: my-setup (Installer Otomatis Linux)
+# PRD: my-setup (Automated Linux Installer)
 
-Status: Draft v0.1 · Pemilik: Azril · Penggunaan: pribadi
+Status: Draft v0.1 · Owner: Azril · Use: personal
 
-## 1. Latar belakang
+## 1. Background
 
-Setiap kali pindah atau install ulang Linux, semua aplikasi dan tools harus dipasang dan dikonfigurasi satu per satu secara manual. Prosesnya lama, mudah ada yang terlewat (grup `dialout`, PATH Go, udev rules), dan hasilnya tidak konsisten antar mesin.
+Whenever Linux is reinstalled or moved to a new machine, applications and tools must be installed and configured manually one by one. This takes time, makes it easy to miss steps (the `dialout` group, Go PATH, udev rules), and leads to inconsistent setups across machines.
 
-## 2. Tujuan
+## 2. Goal
 
-Setelah install OS baru, cukup menjalankan satu perintah untuk mendapatkan lingkungan kerja yang siap pakai, dengan memilih apa yang mau dipasang lewat menu atau preset.
+After installing a new operating system, run one command to create a ready-to-use work environment, choosing what to install from a menu or preset.
 
-## 3. Target
+## 3. Targets
 
-- **Distro**: keluarga Debian (Debian) dan keluarga Red Hat (Fedora). Versi yang dites dicatat di README.
-- **Arsitektur**: x86_64.
-- **Pengguna**: satu orang (pribadi), dengan hak `sudo`.
-- **Peran yang dicakup**: backend (Go), devops, network engineer, sysadmin, IoT.
+- **Distributions:** Debian family (Debian) and Red Hat family (Fedora). Tested versions are recorded in the README.
+- **Architecture:** x86_64.
+- **User:** one personal user with `sudo` privileges.
+- **Roles covered:** backend (Go), DevOps, network engineering, sysadmin, and IoT.
 
 ## 4. Scope
 
-### Termasuk (in scope)
+### In scope
 
-- Menu checklist interaktif (`whiptail`) dan mode non-interaktif: `--only`, `--profile`, `--all`.
-- Satu tool = satu file di `tools/`, otomatis terdeteksi menu.
-- Profile preset: `backend`, `devops`, `network`, `sysadmin`, `iot`.
-- Deteksi distro otomatis dan satu fungsi `pkg_install` untuk apt/dnf.
-- Pembagian cara install: Flatpak untuk aplikasi GUI, tarball atau version manager untuk toolchain developer, repo resmi vendor untuk sisanya, `.deb`/`.rpm` dari GitHub untuk tool tertentu.
-- Langkah pasca-install: `usermod` (docker, dialout), udev rules, PATH Go, `chsh` ke zsh.
-- Dotfiles (nvim, tmux, rofi, zsh) dikelola dengan GNU Stow.
-- Script idempotent: aman dijalankan berulang; satu tool gagal tidak menghentikan yang lain, dan kegagalan dilaporkan di akhir.
-- Mode `--dry-run` yang hanya mencetak apa yang akan dijalankan.
+- Interactive checklist menu (`whiptail`) and non-interactive modes: `--only`, `--profile`, and `--all`.
+- One tool per file in `tools/`, automatically discovered by the menu.
+- Preset profiles: `backend`, `devops`, `network`, `sysadmin`, `iot`, and `general`.
+- Automatic distribution detection and a shared `pkg_install` function for apt/dnf.
+- Installation methods by tool type: Flatpak for GUI applications, official tarballs or version managers for developer toolchains, official vendor repositories for other tools, and GitHub `.deb`/`.rpm` packages for selected tools.
+- Post-install steps: `usermod` (docker, dialout), udev rules, Go PATH, and `chsh` to zsh.
+- Dotfiles (nvim, tmux, rofi, zsh) managed with GNU Stow.
+- Idempotent scripts: safe to run repeatedly; one tool failing does not stop the others, and failures are reported at the end.
+- `--dry-run` mode that only prints the commands that would be run.
 
-### Tidak termasuk (non-goals)
+### Out of scope (non-goals)
 
-- Ansible atau Nix (bisa dipertimbangkan nanti; struktur modular memudahkan migrasi).
-- Distro lain (Arch, openSUSE, dan sebagainya) dan macOS.
-- Mengelola konfigurasi sistem di luar dotfiles (partisi, driver, tuning kernel).
-- Mengurus lisensi atau akun aplikasi berbayar.
+- Ansible or Nix (may be considered later; the modular structure makes migration easier).
+- Other distributions (Arch, openSUSE, and so on) and macOS.
+- Managing system configuration beyond dotfiles (partitioning, drivers, kernel tuning).
+- Managing licenses or paid application accounts.
 
-## 5. Keputusan utama
+## 5. Key decisions
 
-| Keputusan                         | Pilihan                                                                  | Alasan                                                                       |
-| --------------------------------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Bahasa script                     | Bash modular                                                             | Tanpa dependensi tambahan, cocok untuk satu mesin pribadi                    |
-| Antarmuka                         | `whiptail` checklist + flag CLI                                          | Interaktif untuk pemakaian biasa, flag untuk otomasi dan tes                 |
-| Aplikasi GUI                      | Flatpak                                                                  | Satu perintah sama di Debian dan Fedora                                      |
-| Go, Node.js, Neovim               | Tarball/version manager resmi                                            | Versi repo distro sering tertinggal                                          |
-| Docker, VS Code, Chrome, dll.     | Repo vendor resmi                                                        | Update otomatis lewat package manager                                        |
-| Shell interaktif                  | zsh                                                                      | Banyak menjalankan tools dan script dari dokumentasi yang ditulis untuk bash |
-| Dotfiles                          | GNU Stow                                                                 | Config terpisah dari installer, mudah di-restore                             |
-| Pengganti Mister Download Manager | Dipakai langsung (build Linux experimental) dengan cadangan Motrix/aria2 | Versi Linux ada, tapi masih berlabel experimental                            |
+| Decision                            | Choice                                                                 | Rationale                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Scripting language                  | Modular Bash                                                           | No additional dependencies; suitable for one personal machine                 |
+| Interface                           | `whiptail` checklist + CLI flags                                       | Interactive for regular use; flags for automation and testing                 |
+| GUI applications                    | Flatpak                                                                | The same installation command works on Debian and Fedora                      |
+| Go, Node.js, Neovim                 | Official tarballs / version managers                                   | Distribution repository versions are often outdated                           |
+| Docker, VS Code, Chrome, etc.       | Official vendor repositories                                           | Updates are delivered through the package manager                             |
+| Interactive shell                   | zsh                                                                    | Many tools and scripts are documented for Bash                                |
+| Dotfiles                            | GNU Stow                                                               | Keeps configuration separate from the installer and makes restoring it easier |
+| Mister Download Manager alternative | Use directly (experimental Linux build), with Motrix/aria2 as fallback | A Linux version exists, but is still marked experimental                      |
 
-Daftar lengkap tool (129 item) ada di `docs/installer-linux-semua-tools.xlsx`: peran, cara install, catatan Debian/Fedora, prioritas, dan status.
+The complete list of 129 tools is in `docs/linux-installer-tool-catalog.xlsx`: role, installation method, Debian/Fedora notes, priority, and status.
 
-## 6. Struktur repo
+## 6. Repository structure
 
 ```
 my-setup/
-├── bootstrap.sh        # dijalankan pertama di OS baru
-├── install.sh          # entry point: menu + flag
-├── lib/common.sh       # deteksi distro, pkg_install, register, log
-├── tools/              # satu file per tool
-├── profiles/           # backend.txt, devops.txt, network.txt, sysadmin.txt, iot.txt
+├── bootstrap.sh        # first script to run on a new operating system
+├── install.sh          # entry point: menu and CLI options
+├── lib/common.sh       # distribution detection, pkg_install, register, logging
+├── tools/              # one file per tool
+├── profiles/           # backend.txt, devops.txt, network.txt, sysadmin.txt, iot.txt, general.txt
 ├── dotfiles/           # nvim, tmux, rofi, zsh
-├── docs/               # daftar tool, catatan
-├── test.sh             # tes di container Debian dan Fedora
+├── docs/               # tool catalog and notes
+├── test.sh             # tests in Debian and Fedora containers
 ├── PRD.md
 └── README.md
 ```
 
-## 7. Kebutuhan fungsional
+## 7. Functional requirements
 
-| ID  | Kebutuhan                                                                   | Prioritas |
-| --- | --------------------------------------------------------------------------- | --------- |
-| F1  | Mendeteksi distro lewat `/etc/os-release` dan memilih apt atau dnf          | Wajib     |
-| F2  | Menampilkan menu checklist dari semua file di `tools/`                      | Wajib     |
-| F3  | Menjalankan tool terpilih lewat `--only`, `--profile`, `--all`              | Wajib     |
-| F4  | Idempotent: tool yang sudah terpasang dilewati                              | Wajib     |
-| F5  | Satu tool gagal tidak menghentikan proses; ringkasan kegagalan di akhir     | Wajib     |
-| F6  | Langkah pasca-install (grup, udev, PATH, chsh)                              | Wajib     |
-| F7  | `--dry-run`                                                                 | Sebaiknya |
-| F8  | `bootstrap.sh` yang bisa dijalankan dengan satu perintah `curl ... \| bash` | Sebaiknya |
-| F9  | Restore dotfiles dengan Stow                                                | Sebaiknya |
+| ID  | Requirement                                                             | Priority  |
+| --- | ----------------------------------------------------------------------- | --------- |
+| F1  | Detect the distribution through `/etc/os-release` and select apt or dnf | Required  |
+| F2  | Display a checklist menu from all files in `tools/`                     | Required  |
+| F3  | Run selected tools through `--only`, `--profile`, and `--all`           | Required  |
+| F4  | Idempotency: skip tools that are already installed                      | Required  |
+| F5  | A failed tool does not stop the process; summarize failures at the end  | Required  |
+| F6  | Post-install steps (groups, udev, PATH, chsh)                           | Required  |
+| F7  | `--dry-run`                                                             | Preferred |
+| F8  | A `bootstrap.sh` runnable with a single `curl ... \| bash` command      | Preferred |
+| F9  | Restore dotfiles with Stow                                              | Preferred |
 
-## 8. Kebutuhan non-fungsional
+## 8. Non-functional requirements
 
-- Lolos `shellcheck` tanpa peringatan berarti.
-- Tidak menyimpan rahasia (token, kunci) di repo.
-- Setiap unduhan binary memeriksa hasilnya (versi, kode status) dan gagal dengan pesan yang jelas.
-- Tidak menjalankan perintah destruktif (hapus data, format disk).
+- Pass ShellCheck without significant warnings.
+- Do not store secrets (tokens, keys) in the repository.
+- Verify every binary download (version and exit status) and report clear errors.
+- Do not run destructive commands (delete user data, format disks).
 
-## 9. Rencana pengujian
+## 9. Test plan
 
-1. **Tahap cepat**: container `debian:13` dan `fedora:latest` lewat `test.sh` untuk mengecek nama paket, deteksi distro, dan sintaks.
-2. **Tahap penuh**: VM Debian dan Fedora bersih dengan snapshot `clean-install` (jaringan NAT, tanpa shared folder). Jalankan `bootstrap.sh`, cek hasil, jalankan sekali lagi untuk tes idempotent, lalu revert snapshot setiap perbaikan.
-3. **Laptop asli**: hanya setelah lolos di kedua VM, dengan backup data dan dotfiles. Cek manual yang tidak bisa di VM: board Arduino/ESP32 lewat USB, driver Wi-Fi/GPU, suspend/baterai.
+1. **Quick stage:** use `test.sh` with `debian:13` and `fedora:latest` containers to check package names, distribution detection, and syntax.
+2. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run `bootstrap.sh`, check the results, run it again to test idempotency, then revert the snapshot after each fix.
+3. **Physical laptop:** only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 
-## 10. Kriteria selesai (v1.0)
+## 10. Definition of done (v1.0)
 
-- [ ] Lolos di VM Debian dan Fedora dari kondisi bersih.
-- [ ] Dijalankan dua kali tanpa error atau duplikasi (repo, PATH).
-- [ ] Semua tool berprioritas **Tinggi** terpasang dan berfungsi.
-- [ ] Docker berjalan tanpa `sudo`, shell default zsh, PATH Go terbaca.
-- [ ] Profile `backend` dan `iot` bisa dipasang sekali jalan.
-- [ ] README menjelaskan cara pakai dan versi distro yang dites.
+- [ ] Passes on clean Debian and Fedora VMs.
+- [ ] Runs twice without errors or duplication (repositories, PATH).
+- [ ] All **High** priority tools are installed and working.
+- [ ] Docker works without `sudo`, zsh is the default shell, and Go PATH is available.
+- [ ] The `backend` and `iot` profiles can be installed in one command.
+- [ ] The README explains usage and lists the tested distribution versions.
 
-## 11. Risiko
+## 11. Risks
 
-| Risiko                                                 | Dampak                | Mitigasi                                                     |
-| ------------------------------------------------------ | --------------------- | ------------------------------------------------------------ |
-| Nama paket berbeda antar distro/versi                  | Install gagal         | Tabel beda paket, tes di kedua distro                        |
-| Unduhan dari GitHub releases berubah format            | Tool gagal terpasang  | Pilih asset berdasarkan ekstensi, pin versi untuk yang rawan |
-| `curl \| sh` dari pihak ketiga                         | Risiko keamanan       | Periksa URL, hanya sumber resmi                              |
-| Mister Download Manager build Linux masih experimental | Bisa tidak stabil     | Tes di VM, siapkan cadangan Motrix/aria2                     |
-| Flatpak Zoom/Discord bermasalah di Wayland             | Screen sharing gagal  | Fallback ke `.deb`/`.rpm` resmi                              |
-| Hardware tidak bisa dites di VM                        | Arduino/ESP32, driver | Cek manual di laptop asli                                    |
+| Risk                                                | Impact                  | Mitigation                                                    |
+| --------------------------------------------------- | ----------------------- | ------------------------------------------------------------- |
+| Package names differ between distributions/versions | Installation fails      | Document package differences and test on both distributions   |
+| GitHub release download formats change              | Tool installation fails | Select assets by extension and pin versions for fragile tools |
+| Third-party `curl \| sh` scripts                    | Security risk           | Verify URLs and use official sources only                     |
+| Mister Download Manager Linux build is experimental | May be unstable         | Test in a VM and prepare Motrix/aria2 as alternatives         |
+| Flatpak Zoom/Discord issues on Wayland              | Screen sharing may fail | Fall back to official `.deb`/`.rpm` packages                  |
+| Hardware cannot be tested in a VM                   | Arduino/ESP32, drivers  | Test manually on the physical laptop                          |
 
-## 12. Urutan pengerjaan
+## 12. Work order
 
 1. `lib/common.sh`
-2. `install.sh` (menu dan flag)
-3. Tool prioritas Tinggi: go, docker, vscode, nvim, tmux, flatpak-apps, zsh
-4. Tool sisanya, satu per satu
-5. Profile preset dan dotfiles
-6. `test.sh` dan `shellcheck`
+2. `install.sh` (menu and flags)
+3. High-priority tools: Go, Docker, VS Code, Neovim, tmux, Flatpak apps, zsh
+4. Remaining tools, one at a time
+5. Preset profiles and dotfiles
+6. `test.sh` and ShellCheck
 7. `bootstrap.sh`
-8. Tes di VM Debian dan Fedora, lalu laptop asli
+8. Test on Debian and Fedora VMs, then on the physical laptop
 
-## 13. Pertanyaan terbuka
+## 13. Open questions
 
-- Versi Debian dan Fedora yang dijadikan target resmi.
-- Apakah repo dibuat publik atau privat.
-- Apakah dotfiles di repo yang sama atau dipisah.
+- Which Debian and Fedora versions are official targets?
+- Should the repository be public or private?
+- Should dotfiles live in this repository or a separate one?

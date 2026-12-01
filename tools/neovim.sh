@@ -2,11 +2,11 @@
 # shellcheck disable=SC2329
 # tools/neovim.sh
 
-register neovim "Neovim: editor terminal (tarball resmi GitHub)"
+register neovim "Neovim: terminal editor (official GitHub tarball)"
 
 install_neovim() {
   if [ "${FORCE:-0}" != 1 ] && have nvim; then
-    ok "neovim sudah ada, dilewati"
+    ok "Neovim is already installed; skipping"
     return 0
   fi
 
@@ -23,7 +23,7 @@ install_neovim() {
   # shellcheck disable=SC2064
   trap "rm -rf '$tmp'" EXIT
 
-  log "Memasang Neovim (${arch})"
+  log "Installing Neovim (${arch})"
   run curl -fsSL -o "$tmp/nvim.tgz" \
       "https://github.com/neovim/neovim/releases/latest/download/${dir}.tar.gz"
   [ "$DRY_RUN" = 1 ] || gzip -t "$tmp/nvim.tgz"
@@ -32,5 +32,5 @@ install_neovim() {
   run "${SUDO[@]}" ln -sf "/opt/${dir}/bin/nvim" /usr/local/bin/nvim
 
   [ "$DRY_RUN" = 1 ] || nvim --version | head -n1
-  ok "Neovim terpasang"
+  ok "Neovim installed"
 }

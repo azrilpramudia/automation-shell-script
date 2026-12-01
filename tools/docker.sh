@@ -2,41 +2,41 @@
 # shellcheck disable=SC2329
 # tools/docker.sh
 
-register docker "Docker Engine + Compose + Buildx (repo resmi docker-ce)"
+register docker "Docker Engine + Compose + Buildx (official docker-ce repository)"
 
 _docker_apt() {
-  local distro codename
+  local distribution codename
   if [ "${ID:-}" = debian ]; then
-    distro=debian
+    distribution=debian
     codename="${VERSION_CODENAME:-}"
   else
-    distro=ubuntu    
+    distribution=ubuntu
     codename="${UBUNTU_CODENAME:-${VERSION_CODENAME:-}}"
   fi
-  [ -n "$codename" ] || { warn "Codename distro tidak terbaca"; return 1; }
+  [ -n "$codename" ] || { warn "Could not determine the distribution codename"; return 1; }
 
   pkg_install ca-certificates curl
   run "${SUDO[@]}" install -m 0755 -d /etc/apt/keyrings
-  run "${SUDO[@]}" curl -fsSL "https://download.docker.com/linux/${distro}/gpg" \
+  run "${SUDO[@]}" curl -fsSL "https://download.docker.com/linux/${distribution}/gpg" \
       -o /etc/apt/keyrings/docker.asc
   run "${SUDO[@]}" chmod a+r /etc/apt/keyrings/docker.asc
 
   write_root_file /etc/apt/sources.list.d/docker.sources <<EOF
 Types: deb
-URIs: https://download.docker.com/linux/${distro}
+URIs: https://download.docker.com/linux/${distribution}
 Suites: ${codename}
 Components: stable
 Signed-By: /etc/apt/keyrings/docker.asc
 EOF
 
-  pkg_refresh    # repo baru, paksa apt-get update
+  pkg_refresh    # Refresh package metadata after adding the repository.
   pkg_install docker-ce docker-ce-cli containerd.io \
               docker-buildx-plugin docker-compose-plugin
 }
 
 _docker_dnf() {
   [ "${ID:-}" = fedora ] || {
-    warn "Docker: script ini baru mendukung Fedora (distro: ${ID:-?})"
+    warn "Docker: this script currently supports Fedora only (distribution: ${ID:-?})"
     return 1
   }
   have curl || pkg_install curl
@@ -48,11 +48,11 @@ _docker_dnf() {
 
 install_docker() {
   if [ "${FORCE:-0}" != 1 ] && have docker; then
-    ok "docker sudah ada, dilewati"
+    ok "Docker is already installed; skipping"
     return 0
   fi
 
-  log "Memasang Docker Engine"
+  log "Installing Docker Engine"
   if [ "$PM" = apt ]; then
     _docker_apt
   else
@@ -67,8 +67,8 @@ install_docker() {
   me="$(id -un)"
   if [ "$me" != root ]; then
     run "${SUDO[@]}" usermod -aG docker "$me"
-    warn "Logout lalu login lagi (atau jalankan: newgrp docker) agar grup docker berlaku"
+    warn "Log out and back in (or run: newgrp docker) for the docker group change to take effect"
   fi
 
-  ok "Docker terpasang"
+  ok "Docker installed"
 }

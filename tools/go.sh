@@ -2,11 +2,11 @@
 # shellcheck disable=SC2329
 # tools/go.sh
 
-register go "Go: bahasa dan toolchain (tarball resmi go.dev)"
+register go "Go: language and toolchain (official go.dev tarball)"
 
 install_go() {
   if [ "${FORCE:-0}" != 1 ] && { have go || [ -x /usr/local/go/bin/go ]; }; then
-    ok "go sudah ada, dilewati"
+    ok "Go is already installed; skipping"
     return 0
   fi
 
@@ -16,12 +16,12 @@ install_go() {
   arch="$(get_arch)"
   ver="$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -n1)"
   if ! [[ "$ver" =~ ^go[0-9]+\.[0-9]+ ]]; then
-    warn "Gagal membaca versi Go terbaru (didapat: '${ver}')"
+    warn "Failed to read the latest Go version (received: '${ver}')"
     return 1
   fi
   url="https://go.dev/dl/${ver}.linux-${arch}.tar.gz"
 
-  log "Memasang ${ver} (${arch})"
+  log "Installing ${ver} (${arch})"
   tmp="$(mktemp -d)"
 # shellcheck disable=SC2064
   trap "rm -rf '$tmp'" EXIT
@@ -43,5 +43,5 @@ install_go() {
   if [ "$DRY_RUN" != 1 ]; then
     /usr/local/go/bin/go version
   fi
-  ok "Go terpasang. Buka terminal baru atau jalankan: source ~/.zshrc"
+  ok "Go installed. Open a new terminal or run: source ~/.zshrc"
 }
