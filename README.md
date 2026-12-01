@@ -83,7 +83,7 @@ my-setup/
 ├── bootstrap.sh        # first script to run on a new operating system
 ├── install.sh          # entry point: menu and CLI options
 ├── lib/common.sh       # distribution detection, pkg_install, register, logging
-├── tools/              # installers grouped into backend/, devops/, network/, development/, desktop/, system/, and config/
+├── tools/              # installers grouped into backend/, devops/, network/, iot/, development/, desktop/, system/, and config/
 ├── profiles/           # profile tool lists (backend.txt, ...)
 ├── dotfiles/           # nvim, tmux, rofi, zsh (for Stow)
 ├── docs/               # tool catalog and notes
@@ -140,7 +140,7 @@ find tools -type f -name '*.sh' -print0 | xargs -0 shellcheck
 - Mister Download Manager: Linux builds (`.deb`/`.rpm`/AppImage) are available in GitHub releases but are still marked experimental. Alternatives: Motrix or aria2 + AriaNg.
 - Flatpak Zoom and Discord may have screen-sharing issues on Wayland. Fallback: the official `.deb`/`.rpm` packages.
 - Zsh does not read `~/.profile`. Add the Go PATH to `~/.zshrc` or `~/.zprofile`.
-- For Arduino/ESP32, the user must be in the `dialout` group (`dialout`/`uucp` on Fedora) and log in again.
+- Arduino IDE 2 and MQTT Explorer are installed as user-local AppImages, and WinBox is installed from MikroTik's official Linux x86_64 ZIP. Serial group membership (`dialout`/`uucp`) and ESP32 udev rules are manual setup steps; the installer does not change device permissions.
 - Network Python libraries are installed in an isolated virtual environment under `~/.local/share/my-setup/network-python`; activate it before using them. Wireshark adds the user to its capture group. Access to serial devices may require manual membership in `dialout` or `uucp`.
 - Containerlab requires Docker. GNS3, EVE-NG, Cisco Packet Tracer, and Docker Compose monitoring/configuration-backup stacks are not installed by the `network` profile.
 - The `sysadmin` profile installs UFW on Debian-family systems and Firewalld on Fedora without changing firewall rules. It does not explicitly enable SSH, Fail2ban, Cockpit, or libvirt services, although a package manager may start a service during installation. Virtualization user groups and Cockpit socket activation require manual setup.
