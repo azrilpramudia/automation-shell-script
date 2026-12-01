@@ -86,3 +86,14 @@ append_once() {
   fi
   printf '%s\n' "$line" >> "$file"
 }
+
+# ---------- Tulis file milik root dari stdin ----------
+write_root_file() {
+  local path="$1"
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '\033[0;36m[dry-run]\033[0m tulis file %s:\n' "$path"
+    sed 's/^/    | /'
+    return 0
+  fi
+  "${SUDO[@]}" tee "$path" >/dev/null
+}
