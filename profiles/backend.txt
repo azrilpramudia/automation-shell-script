@@ -1,3 +1,6 @@
 tmux
 go
 docker
+vscode
+neovim
+zsh
