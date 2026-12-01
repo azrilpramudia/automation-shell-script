@@ -29,7 +29,7 @@ Components: stable
 Signed-By: /etc/apt/keyrings/docker.asc
 EOF
 
-  _PKG_UPDATED=0    
+  pkg_refresh    # repo baru, paksa apt-get update
   pkg_install docker-ce docker-ce-cli containerd.io \
               docker-buildx-plugin docker-compose-plugin
 }

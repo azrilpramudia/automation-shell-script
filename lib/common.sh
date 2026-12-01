@@ -49,14 +49,19 @@ get_arch() {
   esac
 }
 
-# ---------- Paket ----------
-_PKG_UPDATED=0
+# ---------- Penanda lintas-tool ----------
+_STATE_DIR="${_STATE_DIR:-${TMPDIR:-/tmp}/my-setup-state.$$}"
+mkdir -p "$_STATE_DIR"
+done_once() { [ -e "$_STATE_DIR/$1" ]; }
+mark_done() { : > "$_STATE_DIR/$1"; }
+
 pkg_update() {
   [ "$PM" = apt ] || return 0
-  [ "$_PKG_UPDATED" = 1 ] && return 0
+  done_once apt-updated && return 0
   run "${SUDO[@]}" apt-get update
-  _PKG_UPDATED=1
+  mark_done apt-updated
 }
+pkg_refresh() { rm -f "$_STATE_DIR/apt-updated"; }
 
 pkg_install() {
   if [ "$PM" = apt ]; then
@@ -96,4 +101,25 @@ write_root_file() {
     return 0
   fi
   "${SUDO[@]}" tee "$path" >/dev/null
+}
+
+# ---------- Flatpak ----------
+flatpak_setup() {
+  done_once flatpak-ready && return 0
+  have flatpak || pkg_install flatpak
+  run "${SUDO[@]}" flatpak remote-add --system --if-not-exists flathub \
+      https://dl.flathub.org/repo/flathub.flatpakrepo
+  mark_done flatpak-ready
+}
+
+# flatpak_app <app-id>: pasang satu aplikasi dari Flathub (idempotent)
+flatpak_app() {
+  local id="$1"
+  if [ "${FORCE:-0}" != 1 ] && have flatpak && flatpak info "$id" >/dev/null 2>&1; then
+    ok "$id sudah ada, dilewati"
+    return 0
+  fi
+  flatpak_setup
+  log "Memasang $id (Flatpak)"
+  run "${SUDO[@]}" flatpak install --system -y --noninteractive flathub "$id"
 }

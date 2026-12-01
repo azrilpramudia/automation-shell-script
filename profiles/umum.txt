@@ -1,0 +1,7 @@
+flatpak
+discord
+telegram
+spotify
+obsidian
+vlc
+zoom

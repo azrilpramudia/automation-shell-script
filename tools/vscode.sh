@@ -22,7 +22,7 @@ EOF
 
   run "${SUDO[@]}" bash -c 'echo "code code/add-microsoft-repo boolean false" | debconf-set-selections'
 
-  _PKG_UPDATED=0    
+  pkg_refresh    # repo baru, paksa apt-get update
   pkg_install code
 }
 
