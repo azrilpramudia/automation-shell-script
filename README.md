@@ -57,7 +57,7 @@ cd dotfiles && stow nvim tmux rofi zsh
 | Profile    | Contents (examples)                                                                                         |
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `backend`  | Go, Node.js (fnm), VS Code, Neovim, tmux, Docker, DBeaver, Bruno, `sqlc`, `golang-migrate`, `gh`, `lazygit` |
-| `devops`   | Docker, `kubectl`, `k9s`, `kind`, `ansible`, `trivy`, `lazydocker`, `opentofu`                              |
+| `devops`   | Docker/Compose/Buildx, lazydocker, dive, Hadolint, Podman, `kubectl`, `k9s`, Helm, kind, k3d, Ansible, OpenTofu, Terraform, Packer, `act`, Trivy, SOPS, age |
 | `network`  | `mtr`, `nmap`, `tcpdump`, Wireshark, `iperf3`, `picocom`, `containerlab`, Tailscale, WARP                   |
 | `sysadmin` | `btop`, `fail2ban`, `restic`, `rsync`, `ncdu`, KVM/virt-manager, `cockpit`                                  |
 | `iot`      | Arduino IDE 2, MQTT Explorer, Winbox                                                                        |
