@@ -74,3 +74,15 @@ register() {
   TOOLS+=("$1")
   DESC["$1"]="$2"
 }
+# ---------- Tulis baris ke file hanya jika belum ada ----------
+append_once() {
+  local file="$1" line="$2"
+  if [ -f "$file" ] && grep -qxF -- "$line" "$file"; then
+    return 0
+  fi
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '\033[0;36m[dry-run]\033[0m tambah ke %s: %s\n' "$file" "$line"
+    return 0
+  fi
+  printf '%s\n' "$line" >> "$file"
+}

@@ -88,7 +88,6 @@ elif [ ${#SUDO[@]} -gt 0 ]; then
   "${SUDO[@]}" -v || die "Gagal mendapatkan akses sudo"
 fi
 
-pkg_update  
 
 # ---------- Jalankan ----------
 DONE=()
