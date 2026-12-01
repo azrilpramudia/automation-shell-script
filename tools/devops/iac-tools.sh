@@ -85,7 +85,7 @@ install_opentofu() {
     extension=rpm
   fi
 
-  _devops_install_github_package OpenTofu opentofu/opentofu \
+  github_install_package OpenTofu opentofu/opentofu \
     "tofu_[0-9].*_${arch}\.${extension}$"
 }
 

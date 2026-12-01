@@ -80,7 +80,7 @@ install_sops() {
     pattern="sops-[0-9].*-1\.${arch}\.rpm$"
   fi
 
-  _devops_install_github_package SOPS getsops/sops "$pattern"
+  github_install_package SOPS getsops/sops "$pattern"
 }
 
 install_age() {

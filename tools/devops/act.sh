@@ -15,6 +15,6 @@ install_act() {
     arm64) arch=arm64 ;;
   esac
 
-  _devops_install_github_binary act nektos/act \
+  github_install_binary act nektos/act \
     "act_Linux_${arch}\.tar\.gz$" act act
 }

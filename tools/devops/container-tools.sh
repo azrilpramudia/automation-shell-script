@@ -18,7 +18,7 @@ install_lazydocker() {
     arm64) arch=arm64 ;;
   esac
 
-  _devops_install_github_binary lazydocker jesseduffield/lazydocker \
+  github_install_binary lazydocker jesseduffield/lazydocker \
     "lazydocker_.*_Linux_${arch}\.tar\.gz$" lazydocker lazydocker
 }
 
@@ -36,7 +36,7 @@ install_dive() {
     extension=rpm
   fi
 
-  _devops_install_github_package dive wagoodman/dive \
+  github_install_package dive wagoodman/dive \
     "_linux_${arch}\.${extension}$"
 }
 
@@ -52,7 +52,7 @@ install_hadolint() {
     arm64) arch=arm64 ;;
   esac
 
-  _devops_install_github_binary hadolint hadolint/hadolint \
+  github_install_binary hadolint hadolint/hadolint \
     "hadolint-linux-${arch}$" hadolint
 }
 

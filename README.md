@@ -58,7 +58,7 @@ cd dotfiles && stow nvim tmux rofi zsh
 | ---------- | ----------------------------------------------------------------------------------------------------------- |
 | `backend`  | Go, Node.js (fnm), VS Code, Neovim, tmux, Docker, DBeaver, Bruno, `sqlc`, `golang-migrate`, `gh`, `lazygit` |
 | `devops`   | Docker/Compose/Buildx, lazydocker, dive, Hadolint, Podman, `kubectl`, `k9s`, Helm, kind, k3d, Ansible, OpenTofu, Terraform, Packer, `act`, Trivy, SOPS, age |
-| `network`  | `mtr`, `nmap`, `tcpdump`, Wireshark, `iperf3`, `picocom`, `containerlab`, Tailscale, WARP                   |
+| `network`  | `mtr`, `traceroute`, `dig`, `whois`, `iproute2`, `ethtool`, `socat`, `netcat`, `tcpdump`, Wireshark/`tshark`, `termshark`, `nmap`, `arp-scan`, `iperf3`, `iftop`, `bmon`, `bandwhich`, `speedtest-cli`, `minicom`, `picocom`, `containerlab`, WireGuard, `sshuttle`, `netmiko`, `nornir`, `scapy`, `snmpwalk`, `routeros-api` |
 | `sysadmin` | `btop`, `fail2ban`, `restic`, `rsync`, `ncdu`, KVM/virt-manager, `cockpit`                                  |
 | `iot`      | Arduino IDE 2, MQTT Explorer, Winbox                                                                        |
 | `general`  | Flatpak, Discord, Telegram, Spotify, Obsidian, VLC, Zoom                                                    |
@@ -83,7 +83,7 @@ my-setup/
 ├── bootstrap.sh        # first script to run on a new operating system
 ├── install.sh          # entry point: menu and CLI options
 ├── lib/common.sh       # distribution detection, pkg_install, register, logging
-├── tools/              # installers grouped into backend/, development/, desktop/, system/, and config/
+├── tools/              # installers grouped into backend/, devops/, network/, development/, desktop/, system/, and config/
 ├── profiles/           # profile tool lists (backend.txt, ...)
 ├── dotfiles/           # nvim, tmux, rofi, zsh (for Stow)
 ├── docs/               # tool catalog and notes
@@ -141,6 +141,8 @@ find tools -type f -name '*.sh' -print0 | xargs -0 shellcheck
 - Flatpak Zoom and Discord may have screen-sharing issues on Wayland. Fallback: the official `.deb`/`.rpm` packages.
 - Zsh does not read `~/.profile`. Add the Go PATH to `~/.zshrc` or `~/.zprofile`.
 - For Arduino/ESP32, the user must be in the `dialout` group (`dialout`/`uucp` on Fedora) and log in again.
+- Network Python libraries are installed in an isolated virtual environment under `~/.local/share/my-setup/network-python`; activate it before using them. Wireshark adds the user to its capture group. Access to serial devices may require manual membership in `dialout` or `uucp`.
+- Containerlab requires Docker. GNS3, EVE-NG, Cisco Packet Tracer, and Docker Compose monitoring/configuration-backup stacks are not installed by the `network` profile.
 - Fedora requires RPM Fusion for full VLC codec support (or use Flatpak).
 
 ## License

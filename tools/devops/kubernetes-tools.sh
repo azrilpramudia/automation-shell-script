@@ -57,7 +57,7 @@ install_k9s() {
     extension=rpm
   fi
 
-  _devops_install_github_package k9s derailed/k9s \
+  github_install_package k9s derailed/k9s \
     "k9s_linux_${arch}\.${extension}$"
 }
 
@@ -119,7 +119,7 @@ install_kind() {
 
   local arch
   arch="$(get_arch)"
-  _devops_install_url_binary kind \
+  url_install_binary kind \
     "https://kind.sigs.k8s.io/dl/latest/kind-linux-${arch}" kind
 }
 
@@ -131,6 +131,6 @@ install_k3d() {
 
   local arch
   arch="$(get_arch)"
-  _devops_install_github_binary k3d k3d-io/k3d \
+  github_install_binary k3d k3d-io/k3d \
     "k3d-linux-${arch}$" k3d
 }
