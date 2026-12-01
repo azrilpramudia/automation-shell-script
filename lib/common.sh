@@ -72,6 +72,39 @@ pkg_install() {
   fi
 }
 
+go_tool_install() {
+  local go_bin
+  if [ -x /usr/local/go/bin/go ]; then
+    go_bin=/usr/local/go/bin/go
+  elif have go; then
+    go_bin="$(command -v go)"
+  elif [ "$DRY_RUN" = 1 ]; then
+    go_bin=go
+  else
+    warn "Go is required to install this tool"
+    return 1
+  fi
+  run "$go_bin" install "$@"
+}
+
+github_latest_asset() {
+  local repository="$1" pattern="$2" release url
+  have curl || pkg_install curl
+  release="$(curl -fsSL "https://api.github.com/repos/$repository/releases/latest")" || {
+    warn "Failed to fetch the latest release metadata for $repository"
+    return 1
+  }
+  url="$(printf '%s\n' "$release" |
+    sed -nE 's/^[[:space:]]*"browser_download_url":[[:space:]]*"([^"]+)".*/\1/p' |
+    grep -E "$pattern" |
+    sed -n '1p')" || true
+  [ -n "$url" ] || {
+    warn "No release asset matching '$pattern' was found for $repository"
+    return 1
+  }
+  printf '%s\n' "$url"
+}
+
 # ---------- Tool registration ----------
 TOOLS=()
 declare -A DESC

@@ -114,7 +114,7 @@ done
 
 # ---------- Summary ----------
 echo
-log "Ringkasan"
+log "Summary"
 if [ ${#DONE[@]} -gt 0 ]; then
   ok "Installed or already present: ${DONE[*]}"
 fi
