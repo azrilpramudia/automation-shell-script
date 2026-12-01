@@ -34,9 +34,10 @@ install_go() {
 # shellcheck disable=SC2016
   local line='export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"' rc
   for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
-    if [ -f "$rc" ]; then
-      append_once "$rc" "$line"
-    fi
+    [ -f "$rc" ] || continue
+    [ -L "$rc" ] && continue                        
+    grep -qs '/usr/local/go/bin' "$rc" && continue  
+    append_once "$rc" "$line"
   done
 
   if [ "$DRY_RUN" != 1 ]; then

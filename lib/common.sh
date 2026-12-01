@@ -123,3 +123,37 @@ flatpak_app() {
   log "Memasang $id (Flatpak)"
   run "${SUDO[@]}" flatpak install --system -y --noninteractive flathub "$id"
 }
+
+# ---------- Symlink idempotent dengan backup ----------
+# Satu folder backup per eksekusi install.sh
+BACKUP_DIR="${BACKUP_DIR:-$HOME/.my-setup-backup/$(date +%Y%m%d-%H%M%S)}"
+
+# link_file <sumber> <tujuan>: buat symlink tujuan -> sumber.
+# Sudah benar = dilewati. Sudah ada file/folder lain = dipindah ke BACKUP_DIR.
+link_file() {
+  local src="$1" dst="$2" rel
+  [ -e "$src" ] || { warn "Sumber tidak ada: $src"; return 1; }
+
+  if [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$(readlink -f "$src")" ]; then
+    ok "link sudah benar: $dst"
+    return 0
+  fi
+
+  run mkdir -p "$(dirname "$dst")"
+
+  if [ -e "$dst" ] || [ -L "$dst" ]; then
+    rel="${dst#"$HOME"/}"
+    rel="${rel#/}"
+    run mkdir -p "$BACKUP_DIR/$(dirname "$rel")"
+    run mv "$dst" "$BACKUP_DIR/$rel"
+    log "Backup: $dst -> $BACKUP_DIR/$rel"
+  fi
+
+  run ln -s "$src" "$dst"
+  ok "link: $dst -> $src"
+}
+
+  run mkdir -p "$(dirname "$dst")" || return 1
+    run mkdir -p "$BACKUP_DIR/$(dirname "$rel")" || return 1
+    run mv "$dst" "$BACKUP_DIR/$rel" || return 1
+  run ln -s "$src" "$dst" || return 1
