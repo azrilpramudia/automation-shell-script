@@ -46,8 +46,8 @@ _hashicorp_dnf_repository() {
 
   local distribution
   case " ${ID:-} ${ID_LIKE:-} " in
-    *" rhel "*|*" centos "*) distribution=RHEL ;;
     *" fedora "*) distribution=fedora ;;
+    *" rhel "*|*" centos "*) distribution=RHEL ;;
     *)
       warn "HashiCorp's DNF repository is not configured for ${ID:-unknown}"
       return 1

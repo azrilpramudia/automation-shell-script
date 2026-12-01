@@ -59,7 +59,7 @@ cd dotfiles && stow nvim tmux rofi zsh
 | `backend`  | Go, Node.js (fnm), VS Code, Neovim, tmux, Docker, DBeaver, Bruno, `sqlc`, `golang-migrate`, `gh`, `lazygit` |
 | `devops`   | Docker/Compose/Buildx, lazydocker, dive, Hadolint, Podman, `kubectl`, `k9s`, Helm, kind, k3d, Ansible, OpenTofu, Terraform, Packer, `act`, Trivy, SOPS, age |
 | `network`  | `mtr`, `traceroute`, `dig`, `whois`, `iproute2`, `ethtool`, `socat`, `netcat`, `tcpdump`, Wireshark/`tshark`, `termshark`, `nmap`, `arp-scan`, `iperf3`, `iftop`, `bmon`, `bandwhich`, `speedtest-cli`, `minicom`, `picocom`, `containerlab`, WireGuard, `sshuttle`, `netmiko`, `nornir`, `scapy`, `snmpwalk`, `routeros-api` |
-| `sysadmin` | `btop`, `fail2ban`, `restic`, `rsync`, `ncdu`, KVM/virt-manager, `cockpit`                                  |
+| `sysadmin` | `htop`, `btop`, `iotop`, `glances`, `ncdu`, `lsof`, `strace`, `sysstat`, `fail2ban`, UFW/Firewalld, Lynis, `ssh-audit`, Certbot, `rsync`, Restic, BorgBackup, `rclone`, `smartmontools`, LVM2, `parted`, KVM/libvirt/virt-manager, Vagrant, Mosh, OpenSSH server, Cockpit, `ripgrep`, `fd`, `fzf`, `bat`, `eza`, `zoxide`, `tldr` |
 | `iot`      | Arduino IDE 2, MQTT Explorer, Winbox                                                                        |
 | `general`  | Flatpak, Discord, Telegram, Spotify, Obsidian, VLC, Zoom                                                    |
 
@@ -143,6 +143,7 @@ find tools -type f -name '*.sh' -print0 | xargs -0 shellcheck
 - For Arduino/ESP32, the user must be in the `dialout` group (`dialout`/`uucp` on Fedora) and log in again.
 - Network Python libraries are installed in an isolated virtual environment under `~/.local/share/my-setup/network-python`; activate it before using them. Wireshark adds the user to its capture group. Access to serial devices may require manual membership in `dialout` or `uucp`.
 - Containerlab requires Docker. GNS3, EVE-NG, Cisco Packet Tracer, and Docker Compose monitoring/configuration-backup stacks are not installed by the `network` profile.
+- The `sysadmin` profile installs UFW on Debian-family systems and Firewalld on Fedora without changing firewall rules. It does not explicitly enable SSH, Fail2ban, Cockpit, or libvirt services, although a package manager may start a service during installation. Virtualization user groups and Cockpit socket activation require manual setup.
 - Fedora requires RPM Fusion for full VLC codec support (or use Flatpak).
 
 ## License
