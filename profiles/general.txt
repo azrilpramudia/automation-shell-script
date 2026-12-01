@@ -1,4 +1,12 @@
 flatpak
+fastfetch
+rofi
+google-chrome
+microsoft-edge
+cloudflare-warp
+tailscale
+rustdesk
+mister-download-manager
 discord
 telegram
 spotify

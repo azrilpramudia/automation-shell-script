@@ -61,7 +61,7 @@ cd dotfiles && stow nvim tmux rofi zsh
 | `network`  | `mtr`, `traceroute`, `dig`, `whois`, `iproute2`, `ethtool`, `socat`, `netcat`, `tcpdump`, Wireshark/`tshark`, `termshark`, `nmap`, `arp-scan`, `iperf3`, `iftop`, `bmon`, `bandwhich`, `speedtest-cli`, `minicom`, `picocom`, `containerlab`, WireGuard, `sshuttle`, `netmiko`, `nornir`, `scapy`, `snmpwalk`, `routeros-api` |
 | `sysadmin` | `htop`, `btop`, `iotop`, `glances`, `ncdu`, `lsof`, `strace`, `sysstat`, `fail2ban`, UFW/Firewalld, Lynis, `ssh-audit`, Certbot, `rsync`, Restic, BorgBackup, `rclone`, `smartmontools`, LVM2, `parted`, KVM/libvirt/virt-manager, Vagrant, Mosh, OpenSSH server, Cockpit, `ripgrep`, `fd`, `fzf`, `bat`, `eza`, `zoxide`, `tldr` |
 | `iot`      | Arduino IDE 2, MQTT Explorer, Winbox                                                                        |
-| `general`  | Flatpak, Discord, Telegram, Spotify, Obsidian, VLC, Zoom                                                    |
+| `general`  | Fastfetch, Rofi, Google Chrome, Microsoft Edge, Cloudflare WARP, Tailscale, RustDesk, Mister Download Manager, Flatpak, Discord, Telegram, Spotify, Obsidian, VLC, Zoom |
 
 The complete list of 129 tools, including installation method, Debian/Fedora notes, priority, and status, is in [`docs/linux-installer-tool-catalog.xlsx`](docs/linux-installer-tool-catalog.xlsx).
 
@@ -72,9 +72,9 @@ The complete list of 129 tools, including installation method, Debian/Fedora not
 | GUI applications        | Flatpak                                    | Discord, Telegram, Spotify, Obsidian, Godot, DBeaver, Zoom         |
 | Developer toolchains    | Official tarballs / version managers       | Go, Node.js (fnm), Neovim                                          |
 | Vendor-repository tools | Official apt/dnf repositories              | Docker, VS Code, Chrome, Edge, WARP, Tailscale                     |
-| GitHub releases         | `.deb`/`.rpm` packages or release binaries | RustDesk, MQTT Explorer, Mister Download Manager, `k9s`, `lazygit` |
+| GitHub releases         | `.deb`/`.rpm` packages or release binaries | RustDesk, Mister Download Manager, `k9s`, `lazygit`              |
 | General tools           | Distribution repositories (apt/dnf)        | tmux, nginx, VLC, `ripgrep`, `htop`                                |
-| Specialized tools       | AppImage + manual setup                    | Arduino IDE 2                                                      |
+| Specialized tools       | User-local AppImage + desktop entry        | Arduino IDE 2, MQTT Explorer                                       |
 
 ## Repository structure
 
@@ -141,6 +141,7 @@ find tools -type f -name '*.sh' -print0 | xargs -0 shellcheck
 - Flatpak Zoom and Discord may have screen-sharing issues on Wayland. Fallback: the official `.deb`/`.rpm` packages.
 - Zsh does not read `~/.profile`. Add the Go PATH to `~/.zshrc` or `~/.zprofile`.
 - Arduino IDE 2 and MQTT Explorer are installed as user-local AppImages, and WinBox is installed from MikroTik's official Linux x86_64 ZIP. Serial group membership (`dialout`/`uucp`) and ESP32 udev rules are manual setup steps; the installer does not change device permissions.
+- Cloudflare WARP and Tailscale are installed without registration, connection, or tailnet setup; package scripts may start services during installation. RustDesk is installed without unattended-access configuration.
 - Network Python libraries are installed in an isolated virtual environment under `~/.local/share/my-setup/network-python`; activate it before using them. Wireshark adds the user to its capture group. Access to serial devices may require manual membership in `dialout` or `uucp`.
 - Containerlab requires Docker. GNS3, EVE-NG, Cisco Packet Tracer, and Docker Compose monitoring/configuration-backup stacks are not installed by the `network` profile.
 - The `sysadmin` profile installs UFW on Debian-family systems and Firewalld on Fedora without changing firewall rules. It does not explicitly enable SSH, Fail2ban, Cockpit, or libvirt services, although a package manager may start a service during installation. Virtualization user groups and Cockpit socket activation require manual setup.
