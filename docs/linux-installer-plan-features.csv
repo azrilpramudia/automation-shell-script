@@ -1,0 +1,20 @@
+Section,Item,Description
+Final choice,Bash modular + whiptail menu + Flatpak + separate dotfiles repository,One tool per file; optional dotfiles clone and symlink setup; GNU Stow is not used.
+Notes,Mister Download Manager on Linux,A Linux version is available but is still experimental. Test it in a VM before relying on it; prepare an alternative (Motrix or aria2).
+Final choice,Shell interaktif: zsh,The installer remains a Bash script. Add Go to PATH in ~/.zshrc or ~/.zprofile.
+Not selected,Ansible (previously considered),Too heavyweight for a single personal laptop.
+Not selected,Monolithic script,Difficult to maintain; a single error can break everything.
+Not selected,Nix,The learning curve is too steep for this use case.
+Practical guidelines,Installation method guidelines,"Use Flatpak for GUI apps, official tarballs or version managers for developer toolchains, and official repositories for everything else."
+Required features,Menu checklist + mode cepat,"whiptail, plus flag --only, --profile, --all."
+Required features,Profile preset,"The Role column in the All Tools sheet contains: backend, devops, network, sysadmin, iot, and general."
+Required features,Idempotent; a failure does not stop the process,Check whether the tool or marker already exists; record failures and report them at the end.
+Required features,Automated post-install steps,"usermod -aG docker,dialout, udev rules, Go PATH, and chsh to zsh."
+Required features,Dotfiles terpisah,Dotfiles are cloned from a separate repository; the installer creates symlinks and backs up existing files.
+Required features,Test in a VM/container,Debian 13 and Fedora 45 container smoke tests passed; full VM installation validation remains pending.
+Repository structure,bootstrap.sh,"Run first on a new OS: install git, curl, and whiptail, then clone the repository."
+Repository structure,install.sh,Entry point: menu + flag.
+Repository structure,lib/common.sh,"Distribution detection, pkg_install, register, and logging."
+Repository structure,tools/*.sh,"One file per tool, automatically discovered by the menu."
+Repository structure,profiles/*.txt,Preset tool list.
+Repository structure,dotfiles/,"Dotfiles are maintained in a separate repository; this project clones it and creates symlinks."

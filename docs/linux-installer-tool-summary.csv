@@ -1,0 +1,35 @@
+By role / profile,Count
+Backend,31
+DevOps,19
+Network,28
+SysAdmin,33
+IoT,3
+General,17
+Total,131
+By installation method,Count
+Distribution repository (apt/dnf),62
+Official tarball/version manager,3
+Official vendor repository,15
+Flatpak,8
+Binary GitHub releases,17
+go install,7
+GitHub `.deb`/`.rpm` package,3
+pipx / pip,6
+Docker Compose,3
+AppImage + manual setup,1
+Manual / official download,4
+Replace with an alternative,0
+Distribution package + Flathub setup,1
+Separate repository + symlinks,1
+Total,131
+By priority,Count
+High,21
+Medium,33
+Low,75
+Unranked,2
+Total,131
+Availability,Count
+Available,124
+Partial,1
+Planned,6
+Total,131

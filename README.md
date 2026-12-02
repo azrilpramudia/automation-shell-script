@@ -84,27 +84,27 @@ The dotfiles checkout defaults to `~/.dotfiles`; linked files that already exist
 
 ## Profiles
 
-| Profile    | Contents (examples)                                                                                         |
-| ---------- | ----------------------------------------------------------------------------------------------------------- |
-| `backend`  | Go, Node.js (fnm), VS Code, Neovim, tmux, Docker, DBeaver, Bruno, `sqlc`, `golang-migrate`, `gh`, `lazygit` |
-| `devops`   | Docker/Compose/Buildx, lazydocker, dive, Hadolint, Podman, `kubectl`, `k9s`, Helm, kind, k3d, Ansible, OpenTofu, Terraform, Packer, `act`, Trivy, SOPS, age |
-| `network`  | `mtr`, `traceroute`, `dig`, `whois`, `iproute2`, `ethtool`, `socat`, `netcat`, `tcpdump`, Wireshark/`tshark`, `termshark`, `nmap`, `arp-scan`, `iperf3`, `iftop`, `bmon`, `bandwhich`, `speedtest-cli`, `minicom`, `picocom`, `containerlab`, WireGuard, `sshuttle`, `netmiko`, `nornir`, `scapy`, `snmpwalk`, `routeros-api` |
+| Profile    | Contents (examples)                                                                                                                                                                                                                                                                                                               |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend`  | Go, Node.js (fnm), VS Code, Neovim, tmux, Docker, DBeaver, Bruno, `sqlc`, `golang-migrate`, `gh`, `lazygit`                                                                                                                                                                                                                       |
+| `devops`   | Docker/Compose/Buildx, lazydocker, dive, Hadolint, Podman, `kubectl`, `k9s`, Helm, kind, k3d, Ansible, OpenTofu, Terraform, Packer, `act`, Trivy, SOPS, age                                                                                                                                                                       |
+| `network`  | `mtr`, `traceroute`, `dig`, `whois`, `iproute2`, `ethtool`, `socat`, `netcat`, `tcpdump`, Wireshark/`tshark`, `termshark`, `nmap`, `arp-scan`, `iperf3`, `iftop`, `bmon`, `bandwhich`, `speedtest-cli`, `minicom`, `picocom`, `containerlab`, WireGuard, `sshuttle`, `netmiko`, `nornir`, `scapy`, `snmpwalk`, `routeros-api`     |
 | `sysadmin` | `htop`, `btop`, `iotop`, `glances`, `ncdu`, `lsof`, `strace`, `sysstat`, `fail2ban`, UFW/Firewalld, Lynis, `ssh-audit`, Certbot, `rsync`, Restic, BorgBackup, `rclone`, `smartmontools`, LVM2, `parted`, KVM/libvirt/virt-manager, Vagrant, Mosh, OpenSSH server, Cockpit, `ripgrep`, `fd`, `fzf`, `bat`, `eza`, `zoxide`, `tldr` |
-| `iot`      | Arduino IDE 2, MQTT Explorer, Winbox                                                                        |
-| `general`  | Fastfetch, Rofi, Google Chrome, Microsoft Edge, Cloudflare WARP, Tailscale, RustDesk, Mister Download Manager, Flatpak, Discord, Telegram, Spotify, Obsidian, VLC, Zoom |
+| `iot`      | Arduino IDE 2, MQTT Explorer, Winbox                                                                                                                                                                                                                                                                                              |
+| `general`  | Fastfetch, Rofi, Google Chrome, Microsoft Edge, Cloudflare WARP, Tailscale, RustDesk, Mister Download Manager, Flatpak, Discord, Telegram, Spotify, Obsidian, VLC, Zoom                                                                                                                                                           |
 
-The installer currently registers 132 selectable tool entries; `./install.sh --list` is the authoritative live list. [`docs/linux-installer-tool-catalog.xlsx`](docs/linux-installer-tool-catalog.xlsx) is a supplementary planning catalog and currently documents 129 entries, so it may not cover every registered tool.
+The installer currently registers 132 selectable tool entries; `./install.sh --list` is the authoritative live list. The [planning catalog](docs/linux-installer-tool-catalog.csv) has an `Availability` column and matching installer IDs: `Available` means the tool is selectable, not that its installation has been fully validated. Rows can group multiple tools, so row totals differ from the live entry count. The former workbook tabs are separate CSVs: [summary](docs/linux-installer-tool-summary.csv), [package differences](docs/linux-installer-package-differences.csv), [plan and features](docs/linux-installer-plan-features.csv), and [work order](docs/linux-installer-work-order.csv).
 
 ## Installation methods by tool type
 
-| Type                    | Method                                     | Examples                                                           |
-| ----------------------- | ------------------------------------------ | ------------------------------------------------------------------ |
-| GUI applications        | Flatpak                                    | Discord, Telegram, Spotify, Obsidian, Godot, DBeaver, Zoom         |
-| Developer toolchains    | Official tarballs / version managers       | Go, Node.js (fnm), Neovim                                          |
-| Vendor-repository tools | Official apt/dnf repositories              | Docker, VS Code, Chrome, Edge, WARP, Tailscale                     |
-| GitHub releases         | `.deb`/`.rpm` packages or release binaries | RustDesk, Mister Download Manager, `k9s`, `lazygit`              |
-| General tools           | Distribution repositories (apt/dnf)        | tmux, nginx, VLC, `ripgrep`, `htop`                                |
-| Specialized tools       | User-local AppImage + desktop entry        | Arduino IDE 2, MQTT Explorer                                       |
+| Type                    | Method                                     | Examples                                                   |
+| ----------------------- | ------------------------------------------ | ---------------------------------------------------------- |
+| GUI applications        | Flatpak                                    | Discord, Telegram, Spotify, Obsidian, Godot, DBeaver, Zoom |
+| Developer toolchains    | Official tarballs / version managers       | Go, Node.js (fnm), Neovim                                  |
+| Vendor-repository tools | Official apt/dnf repositories              | Docker, VS Code, Chrome, Edge, WARP, Tailscale             |
+| GitHub releases         | `.deb`/`.rpm` packages or release binaries | RustDesk, Mister Download Manager, `k9s`, `lazygit`        |
+| General tools           | Distribution repositories (apt/dnf)        | tmux, nginx, VLC, `ripgrep`, `htop`                        |
+| Specialized tools       | User-local AppImage + desktop entry        | Arduino IDE 2, MQTT Explorer                               |
 
 ## Download integrity
 
@@ -163,12 +163,12 @@ GitHub Actions is configured to run Bash syntax checks, ShellCheck, profile vali
 
 ## Supported target matrix and validation
 
-| Distribution | Architecture | Status |
-| ------------ | ------------ | ------ |
-| Debian 13    | x86_64       | Official target; container smoke tests passed for `jq`, `yq` release-digest verification/install, and pinned fnm/Node.js installation. |
-| Fedora 45    | x86_64       | Official target; container smoke tests passed for `jq`, `yq` release-digest verification/install, and pinned fnm/Node.js installation. |
-| Debian 13, Fedora 45 | ARM64 | Not officially supported; helper recognizes ARM64, but the full tool catalog is not validated for it. |
-| Other apt-/dnf-based distributions | Any | Not officially supported or validated. Package-manager detection is not a compatibility guarantee. |
+| Distribution                       | Architecture | Status                                                                                                                                 |
+| ---------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Debian 13                          | x86_64       | Official target; container smoke tests passed for `jq`, `yq` release-digest verification/install, and pinned fnm/Node.js installation. |
+| Fedora 45                          | x86_64       | Official target; container smoke tests passed for `jq`, `yq` release-digest verification/install, and pinned fnm/Node.js installation. |
+| Debian 13, Fedora 45               | ARM64        | Not officially supported; helper recognizes ARM64, but the full tool catalog is not validated for it.                                  |
+| Other apt-/dnf-based distributions | Any          | Not officially supported or validated. Package-manager detection is not a compatibility guarantee.                                     |
 
 Smoke-test results do not validate the full tool catalog, profiles, hardware, or upgrades. Individual installers may have narrower platform support: for example, the Docker DNF path accepts Fedora only, while some desktop and IoT installers are x86_64-only.
 

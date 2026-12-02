@@ -1,0 +1,132 @@
+No,Role,Category,Tool,Function,Installation Method,Debian / Fedora Notes,Priority,Matching installer tool IDs,Availability
+1,Backend,Toolchain,Golang,Go language and compiler,Official tarball/version manager,Install the go.dev tarball to /usr/local/go. Do not use the distribution package version. Add it to PATH in ~/.zshrc.,High,go,Available
+2,Backend,Toolchain,Node.js,Runtime JavaScript,Official tarball/version manager,"Use a version manager (fnm/volta/nvm), not the distribution package.",Medium,nodejs,Available
+3,Backend,Toolchain,C (build tools),C compiler and build tools,Distribution repository (apt/dnf),Debian: build-essential and gdb. Fedora: install the development-tools group and gdb with dnf.,Medium,c-build-tools,Available
+4,Backend,Editor & terminal,VS Code,Code editor,Official vendor repository,Microsoft apt/yum repository; updates are delivered through the package manager.,High,vscode,Available
+5,Backend,Editor & terminal,Neovim,Terminal editor,Official tarball/version manager,Debian Stable packages are often outdated. Use the official release tarball or AppImage.,High,neovim,Available
+6,Backend,Editor & terminal,tmux,Terminal multiplexer,Distribution repository (apt/dnf),Same package name on both distributions.,High,tmux,Available
+7,Backend,API & database tool,Bruno,API client (Postman alternative),Flatpak,An official apt repository is also available.,Medium,bruno,Available
+8,Backend,API & database tool,DBeaver,GUI database client,Flatpak,io.dbeaver.DBeaverCommunity. Alternative: `.deb`/`.rpm` from the official website.,Medium,dbeaver,Available
+9,Backend,Web server,nginx,Web server and reverse proxy,Distribution repository (apt/dnf),"For development use only, consider running it with Docker.",Low,nginx,Available
+10,Backend,Toolchain Go,gopls,Go language server,go install,go install golang.org/x/tools/gopls@latest,High,gopls,Available
+11,Backend,Toolchain Go,delve,Debugger Go,go install,go install github.com/go-delve/delve/cmd/dlv@latest,Low,delve,Available
+12,Backend,Toolchain Go,golangci-lint,Linter Go,Binary GitHub releases,"Use the official script or binary, not the distribution package (which may be outdated).",High,golangci-lint,Available
+13,Backend,Toolchain Go,air,Hot reload Go,go install,go install github.com/air-verse/air@latest,High,air,Available
+14,Backend,Toolchain Go,goreleaser,Build and release binaries,Binary GitHub releases,An official vendor repository is also available.,Low,goreleaser,Available
+15,Backend,Database,sqlc,Generate Go code from SQL,go install,Fits the LibreGo stack.,High,sqlc,Available
+16,Backend,Database,golang-migrate,Database migrations,Binary GitHub releases,Select the asset for the target architecture.,High,golang-migrate,Available
+17,Backend,Database,psql / pgcli,PostgreSQL client,Distribution repository (apt/dnf),Debian: `postgresql-client`. Fedora: `postgresql`. Install pgcli with pipx.,Low,psql; pgcli,Available
+18,Backend,Database,redis-cli,Redis client,Distribution repository (apt/dnf),Debian: redis-tools. Fedora: redis,Low,redis-cli,Available
+19,Backend,Database,mongosh,Shell MongoDB,Official vendor repository,MongoDB repository or npm,Low,mongosh,Available
+20,Backend,API and testing,hurl,File-based HTTP testing,Binary GitHub releases,`.deb`/`.rpm` packages are available in the releases.,Low,hurl,Available
+21,Backend,API and testing,grpcurl,gRPC CLI client,go install,"Alternatively, use the GitHub binary.",Low,grpcurl,Available
+22,Backend,API and testing,buf,Tooling protobuf,Binary GitHub releases,Only needed when using Protocol Buffers.,Low,buf,Available
+23,Backend,API and testing,k6,Load test,Official vendor repository,Grafana k6 apt/rpm repository,Low,k6,Available
+24,Backend,API and testing,hey / vegeta,Simple load testing,go install,Choose one.,Low,hey,Partial
+25,Backend,Utilitas,jq,In progress JSON,Distribution repository (apt/dnf),Same package name.,High,jq,Available
+26,Backend,Utilitas,yq,In progress YAML,Binary GitHub releases,"Use mikefarah/yq (the binary), not a different Python package.",Low,yq,Available
+27,Backend,Utilitas,httpie,User-friendly HTTP client,Distribution repository (apt/dnf),Alternative to curl,Low,httpie,Available
+28,Backend,Utilitas,make / just,Task runner,Distribution repository (apt/dnf),Use the GitHub binary for just if the repository version is outdated.,Low,make; just,Available
+29,Backend,Utilitas,gh,GitHub CLI,Official vendor repository,Official GitHub CLI apt/rpm repositories,High,gh,Available
+30,Backend,Utilitas,lazygit,Git TUI,Binary GitHub releases,"Alternatively, install with go install.",High,lazygit,Available
+31,Backend,Utilitas,direnv,Environment variables per directory,Distribution repository (apt/dnf),Same package name.,Low,direnv,Available
+32,DevOps,Container,Docker Engine,Container runtime,Official vendor repository,"Official docker-ce repositories for Debian and Fedora. After installation, run `sudo usermod -aG docker $USER` and log in again.",High,docker,Available
+33,DevOps,Container,Docker Compose + Buildx,Compose v2 and image builds,Official vendor repository,Plugins from the docker-ce repository: docker-compose-plugin and docker-buildx-plugin.,High,docker,Available
+34,DevOps,Container,lazydocker,Docker TUI,Binary GitHub releases,"Alternatively, install with go install.",Medium,lazydocker,Available
+35,DevOps,Container,dive,Analisis layer image,Binary GitHub releases,`.deb`/`.rpm` packages are available in the releases,Low,dive,Available
+36,DevOps,Container,hadolint,Lint Dockerfile,Binary GitHub releases,Binary tunggal,Low,hadolint,Available
+37,DevOps,Container,podman,Alternative container engine,Distribution repository (apt/dnf),Optional; included by default on Fedora.,Low,podman,Available
+38,DevOps,Kubernetes,kubectl,CLI Kubernetes,Official vendor repository,pkgs.k8s.io repository,Medium,kubectl,Available
+39,DevOps,Kubernetes,k9s,TUI Kubernetes,Binary GitHub releases,`.deb`/`.rpm` packages are available,Medium,k9s,Available
+40,DevOps,Kubernetes,helm,Package manager Kubernetes,Binary GitHub releases,Official installer script or binary,Low,helm,Available
+41,DevOps,Kubernetes,kind,Local cluster via Docker,go install,"Alternatively, use the GitHub binary. Choose either kind or k3d.",Medium,kind,Available
+42,DevOps,Kubernetes,k3d,Cluster k3s via Docker,Binary GitHub releases,Alternative to kind,Low,k3d,Available
+43,DevOps,IaC,opentofu / terraform,Infrastructure as Code,Official vendor repository,OpenTofu has apt/rpm repositories. Terraform uses the HashiCorp repository.,Low,opentofu; terraform,Available
+44,DevOps,IaC,ansible,Automated configuration,pipx / pip,"Debian and Fedora also provide packages, but pipx offers a newer version.",Medium,ansible,Available
+45,DevOps,IaC,packer,Build image mesin,Official vendor repository,HashiCorp repository,Low,packer,Available
+46,DevOps,Local CI/CD,act,Run GitHub Actions locally,Binary GitHub releases,Requires Docker.,Low,act,Available
+47,DevOps,Keamanan,trivy,Scan images and dependencies,Official vendor repository,Aqua Security apt/rpm repository,Medium,trivy,Available
+48,DevOps,Keamanan,sops,Encrypt secrets in files,Binary GitHub releases,Used with age.,Low,sops,Available
+49,DevOps,Keamanan,age,Enkripsi file modern,Distribution repository (apt/dnf),The age package is available on Debian 12+ and Fedora.,Low,age,Available
+50,DevOps,Monitoring,Prometheus + Grafana + Loki,Monitoring and logging,Docker Compose,Run with Docker Compose; do not install on the host.,Low,,Planned
+51,Network,Diagnosis,mtr,Traceroute + ping gabungan,Distribution repository (apt/dnf),Same package name.,High,mtr,Available
+52,Network,Diagnosis,traceroute,Route tracing,Distribution repository (apt/dnf),Same package name.,Low,traceroute,Available
+53,Network,Diagnosis,dig / whois,Query DNS and WHOIS,Distribution repository (apt/dnf),Debian: dnsutils. Fedora: bind-utils,High,dig; whois,Available
+54,Network,Diagnosis,"iproute2 (ss, ip)",Socket and network interface information,Distribution repository (apt/dnf),Usually preinstalled.,Low,iproute2,Available
+55,Network,Diagnosis,ethtool,Parameter NIC,Distribution repository (apt/dnf),Same package name.,Low,ethtool,Available
+56,Network,Diagnosis,socat,General-purpose connection relay,Distribution repository (apt/dnf),Same package name.,Low,socat,Available
+57,Network,Diagnosis,netcat,Test ports and connections,Distribution repository (apt/dnf),Debian: netcat-openbsd. Fedora: nmap-ncat,Low,netcat,Available
+58,Network,Packet analysis,tcpdump,CLI packet capture,Distribution repository (apt/dnf),Same package name.,High,tcpdump,Available
+59,Network,Packet analysis,Wireshark + tshark,GUI and CLI packet analysis,Distribution repository (apt/dnf),Add the user to the wireshark group to capture packets without root.,High,wireshark,Available
+60,Network,Packet analysis,termshark,tshark TUI,Binary GitHub releases,Requires tshark.,Low,termshark,Available
+61,Network,Scanning and performance,nmap,Port and host scanning,Distribution repository (apt/dnf),Same package name.,High,nmap,Available
+62,Network,Scanning and performance,arp-scan,Scan the LAN using ARP,Distribution repository (apt/dnf),Same package name.,Low,arp-scan,Available
+63,Network,Scanning and performance,iperf3,Throughput test,Distribution repository (apt/dnf),Same package name.,High,iperf3,Available
+64,Network,Scanning and performance,iftop / bmon / bandwhich,Monitor bandwidth,Distribution repository (apt/dnf),bandwhich via binary GitHub,Low,iftop; bmon; bandwhich,Available
+65,Network,Scanning and performance,speedtest-cli,Internet speed test,Distribution repository (apt/dnf),"Alternatively, use the official Ookla CLI.",Low,speedtest-cli,Available
+66,Network,Akses console,minicom / picocom,"Serial console (routers, switches, ESP32)",Distribution repository (apt/dnf),Requires membership in the dialout group.,High,minicom; picocom,Available
+67,Network,Simulasi lab,containerlab,Docker-based network lab,Binary GitHub releases,Official installer script or `.deb`/`.rpm` package,Low,containerlab,Available
+68,Network,Simulasi lab,GNS3,Network simulator,Manual / official download,Official repository/PPA; setup is more involved.,Low,,Planned
+69,Network,Simulasi lab,EVE-NG,Network simulator,Manual / official download,Biasanya sebagai VM,Low,,Planned
+70,Network,Simulasi lab,Cisco Packet Tracer,Simulator Cisco,Manual / official download,Must be downloaded manually from NetAcad.,Low,,Planned
+71,Network,VPN and tunneling,wireguard-tools,VPN WireGuard,Distribution repository (apt/dnf),Same package name.,Low,wireguard-tools,Available
+72,Network,VPN and tunneling,sshuttle,VPN over SSH,pipx / pip,"Alternatively, use the distribution package.",Low,sshuttle,Available
+73,Network,Otomasi,netmiko / nornir,Network device automation (Python),pipx / pip,Use a virtual environment per project.,Low,netmiko; nornir,Available
+74,Network,Otomasi,scapy,Packet crafting (Python),pipx / pip,"Alternatively, use the distribution package.",Low,scapy,Available
+75,Network,Otomasi,snmpwalk,Query SNMP,Distribution repository (apt/dnf),Debian: snmp. Fedora: net-snmp-utils,Low,snmpwalk,Available
+76,Network,Otomasi,routeros-api,Python library for MikroTik,pipx / pip,Use a virtual environment.,Low,routeros-api,Available
+77,Network,Monitoring and configuration backup,LibreNMS / Zabbix / Netdata,Network monitoring,Docker Compose,Run with Docker.,Low,,Planned
+78,Network,Monitoring and configuration backup,Oxidized,Network device configuration backups,Docker Compose,Run with Docker.,Low,,Planned
+79,SysAdmin,Host monitoring,htop / btop,Process monitor,Distribution repository (apt/dnf),Same package name.,Medium,htop; btop,Available
+80,SysAdmin,Host monitoring,iotop,Monitor I/O disk,Distribution repository (apt/dnf),Same package name.,Low,iotop,Available
+81,SysAdmin,Host monitoring,glances,Full system monitor,Distribution repository (apt/dnf),"Alternatively, use pipx.",Low,glances,Available
+82,SysAdmin,Host monitoring,ncdu,Analisis pemakaian disk,Distribution repository (apt/dnf),Same package name.,Medium,ncdu,Available
+83,SysAdmin,Host monitoring,lsof,Daftar file terbuka,Distribution repository (apt/dnf),Same package name.,Low,lsof,Available
+84,SysAdmin,Host monitoring,strace,Trace system call,Distribution repository (apt/dnf),Same package name.,Low,strace,Available
+85,SysAdmin,Host monitoring,sysstat,"Statistik sar, iostat",Distribution repository (apt/dnf),Same package name.,Low,sysstat,Available
+86,SysAdmin,Keamanan,fail2ban,Blokir brute force,Distribution repository (apt/dnf),Same package name.,Medium,fail2ban,Available
+87,SysAdmin,Keamanan,ufw / firewalld,Firewall,Distribution repository (apt/dnf),Debian: ufw. Fedora: firewalld (included by default).,Low,firewall,Available
+88,SysAdmin,Keamanan,lynis,Audit keamanan,Distribution repository (apt/dnf),The repository version may be outdated.,Low,lynis,Available
+89,SysAdmin,Keamanan,ssh-audit,Audit konfigurasi SSH,pipx / pip,"Alternatively, use the distribution package.",Low,ssh-audit,Available
+90,SysAdmin,Keamanan,certbot,Sertifikat Let's Encrypt,Distribution repository (apt/dnf),Use the nginx plugin if needed.,Low,certbot,Available
+91,SysAdmin,Backup and transfer,rsync,Sinkron file,Distribution repository (apt/dnf),Same package name.,Medium,rsync,Available
+92,SysAdmin,Backup and transfer,restic / borgbackup,Backup terenkripsi,Distribution repository (apt/dnf),Choose one; restic is available in the distribution repository.,Medium,restic; borgbackup,Available
+93,SysAdmin,Backup and transfer,rclone,Sync to cloud storage,Distribution repository (apt/dnf),"Alternatively, use the official script.",Low,rclone,Available
+94,SysAdmin,Disk,smartmontools,Check disk health (SMART),Distribution repository (apt/dnf),Same package name.,Low,smartmontools,Available
+95,SysAdmin,Disk,lvm2,Logical volume,Distribution repository (apt/dnf),Same package name.,Low,lvm2,Available
+96,SysAdmin,Disk,parted,Partisi disk,Distribution repository (apt/dnf),Same package name.,Low,parted,Available
+97,SysAdmin,Virtualisasi,KVM / libvirt + virt-manager,Local VM for installer testing,Distribution repository (apt/dnf),Debian: libvirt-daemon-system. Fedora: @virtualization,Medium,kvm,Available
+98,SysAdmin,Virtualisasi,Vagrant,Automated VM provisioning,Official vendor repository,HashiCorp repository,Low,vagrant,Available
+99,SysAdmin,Remote,mosh,SSH tahan putus,Distribution repository (apt/dnf),Same package name.,Low,mosh,Available
+100,SysAdmin,Remote,openssh-server,SSH server,Distribution repository (apt/dnf),Debian: openssh-server. Fedora: openssh-server,Low,openssh-server,Available
+101,SysAdmin,Remote,cockpit,Web UI for server management,Distribution repository (apt/dnf),Enable `cockpit.socket`.,Low,cockpit,Available
+102,SysAdmin,Terminal,zsh,Shell interaktif,Distribution repository (apt/dnf),The package name is the same. Set it as the default with: chsh -s $(which zsh). The installer remains a Bash script. Add Go to PATH in ~/.zshrc or ~/.zprofile because zsh does not read ~/.profile.,Medium,zsh,Available
+103,SysAdmin,Terminal,zsh-autosuggestions,Automatic command suggestions,Distribution repository (apt/dnf),Available in the Debian and Fedora repositories. Enable it by sourcing it in ~/.zshrc.,Medium,zsh,Available
+104,SysAdmin,Terminal,zsh-syntax-highlighting,Command syntax highlighting,Distribution repository (apt/dnf),Available in the Debian and Fedora repositories. Source it at the end of ~/.zshrc.,Medium,zsh,Available
+105,SysAdmin,Terminal,ripgrep,Fast text search,Distribution repository (apt/dnf),Package name: ripgrep.,Medium,ripgrep,Available
+106,SysAdmin,Terminal,fd,Fast file search,Distribution repository (apt/dnf),Debian: fd-find (command: fdfind).,Medium,fd,Available
+107,SysAdmin,Terminal,fzf,Fuzzy finder,Distribution repository (apt/dnf),Same package name.,Medium,fzf,Available
+108,SysAdmin,Terminal,bat,cat with syntax highlighting,Distribution repository (apt/dnf),Debian: command: batcat.,Medium,bat,Available
+109,SysAdmin,Terminal,eza,ls modern,Distribution repository (apt/dnf),May not be available on older Debian releases; use the GitHub binary.,Low,eza,Available
+110,SysAdmin,Terminal,zoxide,cd pintar,Distribution repository (apt/dnf),"Alternatively, use the official script.",Medium,zoxide,Available
+111,SysAdmin,Terminal,tldr,Command summary,Distribution repository (apt/dnf),"Debian: use tldr-py or another client, or install through npm.",Low,tldr,Available
+112,IoT,Embedded & IoT,Arduino IDE 2,Arduino and ESP32 development IDE,AppImage + manual setup,Serial group membership and ESP32 udev rules remain manual setup steps.,Medium,arduino-ide,Available
+113,IoT,Embedded & IoT,MQTT Explorer,GUI MQTT client,GitHub AppImage,Install the latest official x86_64 AppImage in the user's local applications directory.,Medium,mqtt-explorer,Available
+114,IoT,MikroTik networking,Winbox,Manage MikroTik routers,Official MikroTik Linux ZIP,WinBox 4 has a native Linux x86_64 build; install it from the official MikroTik download page.,Low,winbox,Available
+115,General,System,fastfetch,System information display for the terminal,Distribution repository (apt/dnf) with GitHub `.deb` fallback on apt,"Uses the distribution package when available; on apt, falls back to the latest compatible `.deb` release package. Fedora uses its distribution package.",Low,fastfetch,Available
+116,General,System,rofi,Application launcher,Distribution repository (apt/dnf),"On Wayland, check whether the installed Rofi build supports Wayland or use a compatible alternative such as fuzzel. Configure it through dotfiles.",Low,rofi,Available
+117,General,Browser,Google Chrome,Web browser,Official signed vendor repository (apt/dnf),Adds Google's signed apt or dnf repository and installs google-chrome-stable. Linux packages are x86_64 only.,Medium,google-chrome,Available
+118,General,Browser,Microsoft Edge,Web browser,Official signed vendor repository (apt/dnf),Adds Microsoft's signed apt or dnf repository and installs microsoft-edge-stable. Linux packages are x86_64 only.,Low,microsoft-edge,Available
+119,General,Networking & remote access,Cloudflare WARP,Cloudflare VPN and DNS client,Official vendor repository (apt/dnf),Uses Cloudflare's official apt or rpm repository. The installer does not register or connect the client; package scripts may start its service.,Medium,cloudflare-warp,Available
+120,General,Networking & remote access,Tailscale,Mesh VPN,Official vendor repository,Uses Tailscale's official apt or rpm repository; does not run tailscale up or join a tailnet. Package scripts may start the service; avoids the upstream curl-to-shell installer.,Medium,tailscale,Available
+121,General,Networking & remote access,RustDesk,Remote desktop,Latest compatible GitHub `.deb`/`.rpm` release package,Selects the latest matching x86_64 or ARM64 `.deb`; the Fedora `.rpm` release is x86_64 only. Does not configure unattended access; package scripts may start services.,Medium,rustdesk,Available
+122,General,Communication,Discord,Chat,Flatpak,Screen sharing may be unreliable on Wayland; use the official `.deb` or `.rpm` package if needed.,Medium,discord,Available
+123,General,Communication,Telegram,Chat,Flatpak,Flatpak application ID: org.telegram.desktop.,Medium,telegram,Available
+124,General,Communication,Zoom,Video meetings,Flatpak,Screen sharing may be unreliable on Wayland; use the official `.deb` or `.rpm` package if needed.,Low,zoom,Available
+125,General,Productivity,Obsidian,Markdown note-taking app,Flatpak,Flatpak application ID: md.obsidian.Obsidian.,Medium,obsidian,Available
+126,General,Entertainment,Spotify,Music streaming client,Flatpak,Flatpak application ID: com.spotify.Client.,Low,spotify,Available
+127,General,Entertainment,VLC,Media player,Flatpak,Flatpak application ID: org.videolan.VLC. Fedora's distribution package may require RPM Fusion for full codec support.,Low,vlc,Available
+128,General,Entertainment,Godot Engine,Game engine,Flatpak,Flatpak application ID: org.godotengine.Godot.,Low,godot,Available
+129,General,Downloads,Mister Download Manager,"Download manager (open-source, written in Rust)",Latest GitHub `.deb`/`.rpm` release package,Uses the latest compatible x86_64 package from the anefzaoui/misterdownloadmanager GitHub release. Linux builds are marked experimental; alternatives include Motrix or aria2 with AriaNg.,Low,mister-download-manager,Available
+130,General,System,Flatpak,Flatpak + Flathub remote (prerequisite for GUI applications),Distribution package + Flathub setup,Installs Flatpak and configures Flathub for GUI applications.,,flatpak,Available
+131,General,Configuration,dotfiles,Personal dotfiles: clone repository and symlink files into $HOME,Separate repository + symlinks,Clones the separate dotfiles repository; existing files are backed up before links are created.,,dotfiles,Available

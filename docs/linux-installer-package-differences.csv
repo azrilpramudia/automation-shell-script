@@ -1,0 +1,10 @@
+Tool,Debian,Fedora
+"dig, nslookup",dnsutils,bind-utils
+netcat,netcat-openbsd,nmap-ncat
+traceroute,traceroute,traceroute
+libvirt,libvirt-daemon-system,@virtualization
+firewall,ufw,firewalld (included by default)
+SNMP,snmp,net-snmp-utils
+fd,fd-find (command: fdfind),fd-find
+PostgreSQL client,postgresql-client,postgresql
+Redis client,redis-tools,redis

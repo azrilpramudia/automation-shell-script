@@ -53,7 +53,7 @@ After installing a new operating system, run one command to create a ready-to-us
 | Dotfiles                            | Separate Git repository plus installer-managed symlinks and backups    | Keeps personal configuration separate while avoiding a Stow dependency |
 | Mister Download Manager alternative | Use directly (experimental Linux build), with Motrix/aria2 as fallback | A Linux version exists, but is still marked experimental               |
 
-The installer currently registers 132 selectable tool entries; `./install.sh --list` is the authoritative live list. `docs/linux-installer-tool-catalog.xlsx` is a supplementary planning catalog that currently documents 129 entries and may not cover every registered tool.
+The installer currently registers 132 selectable tool entries; `./install.sh --list` is the authoritative live list. The planning catalog is maintained in `docs/linux-installer-tool-catalog.csv`; its `Availability` column and matching installer IDs indicate whether a tool is selectable, not whether its installation has been fully validated. Catalog rows may group multiple tools. The former workbook's other tabs are maintained as separate CSV files in `docs/`.
 
 ## 6. Repository structure
 
