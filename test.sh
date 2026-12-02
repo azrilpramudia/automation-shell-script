@@ -8,8 +8,9 @@ usage() {
   cat <<'EOF'
 Usage: ./test.sh
 
-Run syntax, CLI, profile, package-installation, and idempotency smoke tests in
-disposable Debian 13 and Fedora containers. Requires Docker or Podman.
+Run syntax, CLI, profile, package-installation, dry-run, idempotency, and
+failure-handling smoke tests in disposable Debian 13 and Fedora 45 containers.
+Requires Docker or Podman.
 
 Set CONTAINER_RUNTIME=docker or CONTAINER_RUNTIME=podman to select a runtime.
 EOF
@@ -85,17 +86,36 @@ for profile in profiles/*.txt; do
 done
 
 printf '%s\n' "Checking dry-run mode"
-dry_run_output="$(./install.sh --dry-run --only jq)"
+test_tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$test_tmp_dir"' EXIT
+
+system_snapshot() {
+  local root
+  for root in /etc /usr/local /usr/lib/sysimage /var/lib "$HOME"; do
+    [[ -e "$root" ]] || continue
+    find "$root" -xdev -printf '%y %m %u %g %s %T@ %C@ %p %l\n'
+    find "$root" -xdev -type f -exec sha256sum {} +
+  done | LC_ALL=C sort
+}
+
+system_snapshot > "$test_tmp_dir/system-before"
+dry_run_output="$(./install.sh --dry-run --only jq,dotfiles,go,neovim,kubectl,helm,docker,winbox)"
 grep -Fq '[dry-run]' <<< "$dry_run_output" || {
   printf 'Expected dry-run output was not produced\n' >&2
   exit 1
 }
-./install.sh --dry-run --only go,neovim,kubectl,helm >/dev/null
+system_snapshot > "$test_tmp_dir/system-after"
+before_hash="$(sha256sum "$test_tmp_dir/system-before" | awk '{print $1}')"
+after_hash="$(sha256sum "$test_tmp_dir/system-after" | awk '{print $1}')"
+if [[ "$before_hash" != "$after_hash" ]]; then
+  printf 'Dry-run changed files in system configuration, package database, local binaries, or HOME\n' >&2
+  exit 1
+fi
 
 printf '%s\n' "Checking checksum verification helpers"
 source lib/common.sh
-checksum_test_dir="$(mktemp -d)"
-trap 'rm -rf "$checksum_test_dir"' EXIT
+checksum_test_dir="$test_tmp_dir/checksum"
+mkdir -p "$checksum_test_dir"
 printf 'installer checksum test\n' > "$checksum_test_dir/fixture"
 expected_checksum="$(sha256sum "$checksum_test_dir/fixture" | awk '{print $1}')"
 verify_sha256 "$expected_checksum" "$checksum_test_dir/fixture" fixture
@@ -145,9 +165,62 @@ command -v yq >/dev/null
 yq --version
 
 printf '%s\n' "Checking idempotent repeat"
-repeat_output="$(./install.sh --only jq)"
-grep -Fq 'already installed' <<< "$repeat_output" || {
-  printf 'Second install did not skip the already installed tool\n' >&2
+repeat_output="$(./install.sh --only jq,yq)"
+grep -Fq 'jq is already installed; skipping' <<< "$repeat_output" || {
+  printf 'Second install did not skip jq\n' >&2
+  exit 1
+}
+grep -Fq 'yq is already installed; skipping' <<< "$repeat_output" || {
+  printf 'Second install did not skip yq\n' >&2
+  exit 1
+}
+
+printf '%s\n' "Checking failed-tool reporting and continuation"
+mock_bin="$test_tmp_dir/mock-bin"
+mkdir -p "$mock_bin"
+case "$PM" in
+  apt) package_manager=apt-get ;;
+  dnf) package_manager=dnf ;;
+esac
+cat > "$mock_bin/$package_manager" <<'MOCK_PACKAGE_MANAGER'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$TEST_PACKAGE_LOG"
+for arg in "$@"; do
+  if [[ "$arg" == htop ]]; then
+    exit 42
+  fi
+done
+exit 0
+MOCK_PACKAGE_MANAGER
+chmod 0755 "$mock_bin/$package_manager"
+
+failure_output="$test_tmp_dir/failure-output"
+package_log="$test_tmp_dir/package-manager.log"
+if PATH="$mock_bin:$PATH" TEST_PACKAGE_LOG="$package_log" FORCE=1 \
+    _STATE_DIR="$test_tmp_dir/failure-state" \
+    ./install.sh --only htop,btop > "$failure_output" 2>&1; then
+  failure_status=0
+else
+  failure_status=$?
+fi
+[[ "$failure_status" -eq 1 ]] || {
+  printf 'Expected a nonzero exit after the injected htop failure, got %s\n' "$failure_status" >&2
+  cat "$failure_output" >&2
+  exit 1
+}
+grep -Fq 'Failed: htop' "$failure_output" || {
+  printf 'The failed htop installation was not reported\n' >&2
+  cat "$failure_output" >&2
+  exit 1
+}
+grep -Fq 'Installed or already present: btop' "$failure_output" || {
+  printf 'The successful btop installation was not reported after htop failed\n' >&2
+  cat "$failure_output" >&2
+  exit 1
+}
+grep -Eq '(^|[[:space:]])btop([[:space:]]|$)' "$package_log" || {
+  printf 'The package manager was not called for btop after htop failed\n' >&2
+  cat "$package_log" >&2
   exit 1
 }
 
@@ -156,6 +229,6 @@ CONTAINER_TEST
 }
 
 run_container_test debian:13 debian
-run_container_test fedora:latest fedora
+run_container_test fedora:45 fedora
 
 printf '\nAll container smoke tests passed.\n'

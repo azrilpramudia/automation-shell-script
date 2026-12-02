@@ -2,7 +2,7 @@
 
 An automated installer for a personal Linux workstation. After reinstalling the operating system, run one command, choose tools from a checklist (or use a preset), and install everything without manual setup.
 
-The first-version targets are **Debian 13** and **Fedora**. The installer detects apt-based and dnf-based systems, but other Debian-/Red Hat-derived distributions are not officially validated. The current container smoke test covers the `jq` package path and `yq` GitHub release checksum path, not the full tool catalog.
+The first-version target combinations are **Debian 13 x86_64** and **Fedora 45 x86_64**. These combinations pass the container smoke tests, but the full tool catalog has not been validated on either system. The installer detects apt- and dnf-based distribution families; detection only selects a package-manager path and does not imply support for every derivative. ARM64 is not an official target, even though the architecture helper recognizes it.
 
 > **Status:** In development. See [PRD.md](PRD.md) for goals, scope, and decisions.
 
@@ -96,7 +96,7 @@ automation-shell-script/
 ├── tools/              # installers grouped into backend/, devops/, network/, iot/, development/, desktop/, system/, and config/
 ├── profiles/           # profile tool lists (backend.txt, ...)
 ├── docs/               # tool catalog and notes
-├── test.sh             # tests in Debian and Fedora containers
+├── test.sh             # tests in Debian 13 and Fedora 45 containers
 ├── PRD.md
 └── README.md
 ```
@@ -128,8 +128,8 @@ Guidelines:
 
 Do not test on your primary laptop first.
 
-1. **Quick stage:** `./test.sh` requires Docker or Podman and runs smoke tests in `debian:13` and `fedora:latest` containers. It checks shell syntax, installer CLI and profile entries, installs `jq` through the distro package manager, and installs `yq` after verifying its GitHub release digest. It does not install the full tool catalog.
-2. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run the installer, check the results, run it again to test idempotency, then revert the snapshot after each fix.
+1. **Quick stage:** `./test.sh` requires Docker or Podman and runs smoke tests in `debian:13` and `fedora:45` containers on x86_64. It checks shell syntax, installer CLI and profile entries, confirms a representative `--dry-run` leaves system configuration, package databases, local binaries, and `HOME` unchanged, installs `jq` and `yq`, and verifies both are skipped on a repeat run. A mocked package-manager failure also verifies that a failed tool is reported while the next tool is still attempted. It does not install the full tool catalog.
+2. **Full stage:** use clean Debian 13 and Fedora 45 x86_64 VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run the installer, check the results, run it again to test idempotency, then revert the snapshot after each fix.
 3. **Physical laptop:** proceed only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 
 Linting:
@@ -141,14 +141,16 @@ find tools -type f -name '*.sh' -print0 | xargs -0 shellcheck
 
 GitHub Actions runs Bash syntax checks, ShellCheck, profile validation, and the container smoke tests on pushes and pull requests.
 
-## Container smoke-tested distributions
+## Supported target matrix and validation
 
-| Distribution | Image used              | Result |
-| ------------ | ----------------------- | ------ |
-| Debian       | `debian:13`             | `jq` package and `yq` checksum/install smoke tests passed |
-| Fedora       | `fedora:latest` (45 at last run) | `jq` package and `yq` checksum/install smoke tests passed |
+| Distribution | Architecture | Status |
+| ------------ | ------------ | ------ |
+| Debian 13    | x86_64       | Official target; container smoke tests passed for `jq` package installation and `yq` release-digest verification/install. |
+| Fedora 45    | x86_64       | Official target; container smoke tests passed for `jq` package installation and `yq` release-digest verification/install. |
+| Debian 13, Fedora 45 | ARM64 | Not officially supported; helper recognizes ARM64, but the full tool catalog is not validated for it. |
+| Other apt-/dnf-based distributions | Any | Not officially supported or validated. Package-manager detection is not a compatibility guarantee. |
 
-These are smoke-test results, not full validation of all tools, profiles, hardware, or upgrades.
+Smoke-test results do not validate the full tool catalog, profiles, hardware, or upgrades. Individual installers may have narrower platform support: for example, the Docker DNF path accepts Fedora only, while some desktop and IoT installers are x86_64-only.
 
 ## Notes and limitations
 

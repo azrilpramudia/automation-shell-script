@@ -12,9 +12,10 @@ After installing a new operating system, run one command to create a ready-to-us
 
 ## 3. Targets
 
-- **Target distributions:** Debian 13 and Fedora. Other apt-/dnf-based derivatives may be detected by the shared library but are not official targets unless separately validated.
-- **Target architecture:** x86_64. The shared architecture helper recognizes aarch64 too, but the complete tool catalog has not been validated on ARM64.
-- **Validation status:** Debian 13 and Fedora 45 container smoke tests cover the `jq` package path and `yq` release-digest verification/install path. Full tool-catalog support is not yet established; see the README for the latest results.
+- **Official target combinations:** Debian 13 x86_64 and Fedora 45 x86_64. These combinations pass container smoke tests; this is not full-catalog validation.
+- **Other distributions:** `lib/common.sh` recognizes apt-based Debian/Ubuntu and dnf-based Fedora/RHEL/CentOS families to select a package manager. Detection does not mean every distro is supported; other derivatives are not official targets. Individual installers can be narrower—for example, Docker's DNF path accepts Fedora only.
+- **Other architectures:** ARM64 is not an official target. The shared helper recognizes aarch64 for asset selection, but the full tool catalog has not been validated there and some tools are x86_64-only.
+- **Validation status:** Debian 13 x86_64 and Fedora 45 x86_64 container smoke tests cover the `jq` package path and `yq` release-digest verification/install path. Full tool-catalog support is not yet established; see the README for the latest results.
 - **User:** one personal user with `sudo` privileges.
 - **Roles covered:** backend (Go), DevOps, network engineering, sysadmin, and IoT.
 
@@ -25,7 +26,7 @@ After installing a new operating system, run one command to create a ready-to-us
 - Interactive checklist menu (`whiptail`) and non-interactive modes: `--only`, `--profile`, and `--all`.
 - One tool per file in `tools/`, automatically discovered by the menu.
 - Preset profiles: `backend`, `devops`, `network`, `sysadmin`, `iot`, and `general`.
-- Automatic package-manager detection and a shared `pkg_install` function for apt/dnf. Official support is limited to the target distributions above; individual tools may have narrower support.
+- Automatic package-manager detection and a shared `pkg_install` function for apt/dnf. Official target combinations are Debian 13 x86_64 and Fedora 45 x86_64; detection of other distro families or ARM64 does not imply support. Individual tools may have narrower support.
 - Installation methods by tool type: Flatpak for GUI applications, official tarballs or version managers for developer toolchains, official vendor repositories for other tools, and GitHub `.deb`/`.rpm` packages for selected tools.
 - Post-install steps: `usermod` (docker, dialout), udev rules, Go PATH, and `chsh` to zsh.
 - Optional dotfiles setup from the separate `azrilpramudia/dotfiles` repository. The installer clones it to `~/.dotfiles`, creates configured symlinks, and backs up existing destinations under `~/.my-setup-backup/`.
@@ -35,7 +36,7 @@ After installing a new operating system, run one command to create a ready-to-us
 ### Out of scope (non-goals)
 
 - Ansible or Nix (may be considered later; the modular structure makes migration easier).
-- Other distributions (Arch, openSUSE, and so on) and macOS.
+- ARM64, other distributions (including Ubuntu, RHEL/CentOS derivatives, Arch, openSUSE, and so on), and macOS.
 - Managing system configuration beyond the installer actions and configured dotfile links (partitioning, drivers, kernel tuning).
 - Managing licenses or paid application accounts.
 
@@ -64,7 +65,7 @@ automation-shell-script/
 ├── tools/              # one file per tool
 ├── profiles/           # backend.txt, devops.txt, network.txt, sysadmin.txt, iot.txt, general.txt
 ├── docs/               # tool catalog and notes
-├── test.sh             # tests in Debian and Fedora containers
+├── test.sh             # tests in Debian 13 and Fedora 45 containers
 ├── PRD.md
 └── README.md
 ```
@@ -75,7 +76,7 @@ Dotfiles are kept in the separate `azrilpramudia/dotfiles` repository.
 
 | ID  | Requirement                                                                                                               | Priority  |
 | --- | ------------------------------------------------------------------------------------------------------------------------- | --------- |
-| F1  | Detect the package-manager family through `/etc/os-release` and select apt or dnf; officially target Debian 13 and Fedora | Required  |
+| F1  | Detect the package-manager family through `/etc/os-release` and select apt or dnf; officially target Debian 13 x86_64 and Fedora 45 x86_64 | Required  |
 | F2  | Display a checklist menu from all files in `tools/`                                                                       | Required  |
 | F3  | Run selected tools through `--only`, `--profile`, and `--all`                                                             | Required  |
 | F4  | Idempotency: skip tools that are already installed                                                                        | Required  |
@@ -96,13 +97,13 @@ Dotfiles are kept in the separate `azrilpramudia/dotfiles` repository.
 ## 9. Test plan
 
 1. **CI:** on pushes and pull requests, run Bash syntax checks, ShellCheck, profile-entry validation, and `test.sh`.
-2. **Container smoke stage:** `test.sh` checks shell syntax, installer CLI, profile entries, `jq` package installation, and `yq` GitHub release digest verification/install in `debian:13` and `fedora:latest` containers. It does not validate package names for the full catalog.
-3. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run `bootstrap.sh`, check the results, run it again to test idempotency, then revert the snapshot after each fix.
+2. **Container smoke stage:** `test.sh` checks shell syntax, installer CLI, and profile entries in `debian:13` and `fedora:45` x86_64 containers. It snapshots system configuration, package databases, local binaries, and `HOME` around a representative `--dry-run`; it installs `jq` and digest-verified `yq` and checks repeat runs skip both; and it injects a package-manager failure to confirm the tool failure is reported while the next tool is attempted. It does not validate package names for the full catalog.
+3. **Full stage:** use clean Debian 13 and Fedora 45 x86_64 VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run `bootstrap.sh`, check the results, run it again to test idempotency, then revert the snapshot after each fix.
 4. **Physical laptop:** only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 
 ## 10. Definition of done (v1.0)
 
-- [ ] Passes on clean Debian 13 and Fedora VMs for the supported tool set.
+- [ ] Passes on clean Debian 13 and Fedora 45 x86_64 VMs for the supported tool set.
 - [ ] GitHub Actions passes syntax, ShellCheck, profile-validation, and container-smoke jobs.
 - [ ] Runs twice without errors or duplication (repositories, PATH).
 - [ ] All **High** priority tools are installed and working.
@@ -130,7 +131,7 @@ Dotfiles are kept in the separate `azrilpramudia/dotfiles` repository.
 5. Preset profiles and dotfiles
 6. `test.sh` and ShellCheck
 7. `bootstrap.sh`
-8. Test on Debian and Fedora VMs, then on the physical laptop
+8. Test on Debian 13 and Fedora 45 x86_64 VMs, then on the physical laptop
 
 ## 13. Open questions
 
