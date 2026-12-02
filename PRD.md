@@ -74,30 +74,30 @@ Dotfiles are kept in the separate `azrilpramudia/dotfiles` repository.
 
 ## 7. Functional requirements
 
-| ID  | Requirement                                                                                                               | Priority  |
-| --- | ------------------------------------------------------------------------------------------------------------------------- | --------- |
+| ID  | Requirement                                                                                                                                | Priority  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
 | F1  | Detect the package-manager family through `/etc/os-release` and select apt or dnf; officially target Debian 13 x86_64 and Fedora 45 x86_64 | Required  |
-| F2  | Display a checklist menu from all files in `tools/`                                                                       | Required  |
-| F3  | Run selected tools through `--only`, `--profile`, and `--all`                                                             | Required  |
-| F4  | Idempotency: skip tools that are already installed                                                                        | Required  |
-| F5  | A failed tool does not stop the process; summarize failures at the end                                                    | Required  |
-| F6  | Post-install steps (groups, udev, PATH, chsh)                                                                             | Required  |
-| F7  | `--dry-run`                                                                                                               | Preferred |
-| F8  | A `bootstrap.sh` runnable with a single `curl ... \| bash` command                                                        | Preferred |
-| F9  | Optionally clone the separate dotfiles repository and create configured symlinks with backups                             | Preferred |
+| F2  | Display a checklist menu from all files in `tools/`                                                                                        | Required  |
+| F3  | Run selected tools through `--only`, `--profile`, and `--all`                                                                              | Required  |
+| F4  | Idempotency: skip tools that are already installed                                                                                         | Required  |
+| F5  | A failed tool does not stop the process; summarize failures at the end                                                                     | Required  |
+| F6  | Post-install steps (groups, udev, PATH, chsh)                                                                                              | Required  |
+| F7  | `--dry-run`                                                                                                                                | Preferred |
+| F8  | A `bootstrap.sh` runnable with a single `curl ... \| bash` command                                                                         | Preferred |
+| F9  | Optionally clone the separate dotfiles repository and create configured symlinks with backups                                              | Preferred |
 
 ## 8. Non-functional requirements
 
 - Pass ShellCheck without significant warnings.
 - Do not store secrets (tokens, keys) in the repository.
-- Pin versions and verify SHA-256 digests for critical standalone binaries; verify GitHub release assets against their published API digests and fail clearly if a digest is missing or mismatched.
-- Update pinned versions and their architecture-specific digests together. Package-manager installs rely on apt/dnf repository signature verification.
+- Pin versions for critical standalone binaries, Node.js, and Go CLI tools; verify SHA-256 digests for standalone binaries and GitHub assets against published API digests, failing clearly if a digest is missing or mismatched.
+- Update pinned versions and their architecture-specific digests together. Keep Node.js and Go CLI versions explicit rather than using moving selectors such as `--lts` or `@latest`. Package-manager installs rely on apt/dnf repository signature verification.
 - Do not run destructive commands (delete user data, format disks).
 
 ## 9. Test plan
 
 1. **CI:** on pushes and pull requests, run Bash syntax checks, ShellCheck, profile-entry validation, and `test.sh`.
-2. **Container smoke stage:** `test.sh` checks shell syntax, installer CLI, and profile entries in `debian:13` and `fedora:45` x86_64 containers. It snapshots system configuration, package databases, local binaries, and `HOME` around a representative `--dry-run`; it installs `jq` and digest-verified `yq` and checks repeat runs skip both; and it injects a package-manager failure to confirm the tool failure is reported while the next tool is attempted. It does not validate package names for the full catalog.
+2. **Container smoke stage:** `test.sh` checks shell syntax, installer CLI, and profile entries in `debian:13` and `fedora:45` x86_64 containers. It dry-runs the full catalog and each profile while checking system files and installed package inventory remain unchanged; installs `jq`, digest-verified `yq`, and pinned Node.js v26.14.0/fnm v1.39.0 and checks repeat runs skip them; and injects a package-manager failure to confirm the tool failure is reported while the next tool is attempted. Real installation tests remain limited to these tools; this stage does not install the full catalog or profiles.
 3. **Full stage:** use clean Debian 13 and Fedora 45 x86_64 VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run `bootstrap.sh`, check the results, run it again to test idempotency, then revert the snapshot after each fix.
 4. **Physical laptop:** only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 

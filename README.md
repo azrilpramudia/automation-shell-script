@@ -84,7 +84,7 @@ The installer currently registers 132 selectable tool entries; `./install.sh --l
 
 ## Download integrity
 
-Go, Neovim, `kubectl`, Helm, and WinBox use pinned versions with checked-in SHA-256 digests. GitHub release assets selected by the installer are verified against the SHA-256 digest in the release API metadata; installation fails if the selected asset has no valid digest or the file does not match it. When updating a pinned version, update its architecture-specific digest at the same time. Packages installed from apt/dnf repositories continue to use the package manager's signature verification.
+Go, Neovim, `kubectl`, Helm, and WinBox use pinned versions with checked-in SHA-256 digests. Node.js is pinned to v26.14.0 through fnm v1.39.0; Go CLI versions are pinned in [`go-tools.sh`](tools/development/go-tools.sh): gopls v0.53.0, Delve v1.27.2, golangci-lint v2.15.0, Air v1.67.4, GoReleaser v2.20.3, sqlc v1.31.1, golang-migrate v4.20.1, grpcurl v1.9.4, hey v0.1.5, and lazygit v0.66.3. GitHub release assets selected by the installer are verified against the SHA-256 digest in the release API metadata; installation fails if the selected asset has no valid digest or the file does not match it. Some other release-based installers still select the latest release, so their digest check does not pin the selected version. When updating a pinned version, update its checksum or Go module version at the same time. Packages installed from apt/dnf repositories continue to use the package manager's signature verification.
 
 ## Repository structure
 
@@ -128,7 +128,7 @@ Guidelines:
 
 Do not test on your primary laptop first.
 
-1. **Quick stage:** `./test.sh` requires Docker or Podman and runs smoke tests in `debian:13` and `fedora:45` containers on x86_64. It checks shell syntax, installer CLI and profile entries, confirms a representative `--dry-run` leaves system configuration, package databases, local binaries, and `HOME` unchanged, installs `jq` and `yq`, and verifies both are skipped on a repeat run. A mocked package-manager failure also verifies that a failed tool is reported while the next tool is still attempted. It does not install the full tool catalog.
+1. **Quick stage:** `./test.sh` requires Docker or Podman and runs smoke tests in `debian:13` and `fedora:45` containers on x86_64. It checks shell syntax, installer CLI and profile entries, previews the full catalog and every profile with `--dry-run` while checking system files and package inventory remain unchanged, installs `jq`, digest-verified `yq`, and pinned Node.js v26.14.0/fnm v1.39.0, then verifies they are skipped on a repeat run. A mocked package-manager failure also verifies that a failed tool is reported while the next tool is still attempted. Actual installation remains limited to these tools; it does not install the full tool catalog or profiles.
 2. **Full stage:** use clean Debian 13 and Fedora 45 x86_64 VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run the installer, check the results, run it again to test idempotency, then revert the snapshot after each fix.
 3. **Physical laptop:** proceed only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 

@@ -8,9 +8,9 @@ usage() {
   cat <<'EOF'
 Usage: ./test.sh
 
-Run syntax, CLI, profile, package-installation, dry-run, idempotency, and
-failure-handling smoke tests in disposable Debian 13 and Fedora 45 containers.
-Requires Docker or Podman.
+Run syntax, CLI, full-catalog/profile dry-run, package-installation,
+idempotency, and failure-handling smoke tests in disposable Debian 13 and
+Fedora 45 containers. Requires Docker or Podman.
 
 Set CONTAINER_RUNTIME=docker or CONTAINER_RUNTIME=podman to select a runtime.
 EOF
@@ -85,30 +85,58 @@ for profile in profiles/*.txt; do
   done < "$profile"
 done
 
-printf '%s\n' "Checking dry-run mode"
+printf '%s\n' "Checking dry-run for all tools and profiles"
 test_tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$test_tmp_dir"' EXIT
 
 system_snapshot() {
   local root
-  for root in /etc /usr/local /usr/lib/sysimage /var/lib "$HOME"; do
+  for root in /etc /usr/local /var/cache /var/lib "$HOME"; do
     [[ -e "$root" ]] || continue
     find "$root" -xdev -printf '%y %m %u %g %s %T@ %C@ %p %l\n'
     find "$root" -xdev -type f -exec sha256sum {} +
-  done | LC_ALL=C sort
+  done
+  if command -v dpkg-query >/dev/null 2>&1; then
+    printf '%s\n' "Installed package inventory (dpkg)"
+    dpkg-query -W -f='${binary:Package} ${Version} ${db:Status-Status}\n'
+  elif command -v rpm >/dev/null 2>&1; then
+    printf '%s\n' "Installed package inventory (rpm)"
+    rpm -qa --qf '%{NAME}-%{VERSION}-%{RELEASE}.%{ARCH}\n'
+  fi
 }
 
-system_snapshot > "$test_tmp_dir/system-before"
-dry_run_output="$(./install.sh --dry-run --only jq,dotfiles,go,neovim,kubectl,helm,docker,winbox)"
-grep -Fq '[dry-run]' <<< "$dry_run_output" || {
-  printf 'Expected dry-run output was not produced\n' >&2
+snapshot_hash() {
+  system_snapshot | LC_ALL=C sort | sha256sum | awk '{print $1}'
+}
+
+before_hash="$(snapshot_hash)"
+./install.sh --dry-run --all > "$test_tmp_dir/dry-run-all"
+grep -Fq '[dry-run]' "$test_tmp_dir/dry-run-all" || {
+  printf 'Expected full-catalog dry-run output was not produced\n' >&2
   exit 1
 }
-system_snapshot > "$test_tmp_dir/system-after"
-before_hash="$(sha256sum "$test_tmp_dir/system-before" | awk '{print $1}')"
-after_hash="$(sha256sum "$test_tmp_dir/system-after" | awk '{print $1}')"
+grep -Fq 'fnm v1.39.0' "$test_tmp_dir/dry-run-all" &&
+  grep -Fq 'fnm install v26.14.0' "$test_tmp_dir/dry-run-all" &&
+  grep -Fq 'gopls@v0.53.0' "$test_tmp_dir/dry-run-all" || {
+    printf 'Pinned Node.js or Go tool versions are missing from dry-run output\n' >&2
+    exit 1
+  }
+if grep -Eq 'fnm install --lts|@latest' "$test_tmp_dir/dry-run-all"; then
+  printf 'A Node.js or Go tool installer still selects a moving version\n' >&2
+  exit 1
+fi
+for profile_file in profiles/*.txt; do
+  profile="${profile_file##*/}"
+  profile="${profile%.txt}"
+  ./install.sh --dry-run --profile "$profile" > "$test_tmp_dir/dry-run-$profile"
+  grep -Fq 'Summary' "$test_tmp_dir/dry-run-$profile" || {
+    printf 'Dry-run did not complete for profile %s\n' "$profile" >&2
+    exit 1
+  }
+done
+after_hash="$(snapshot_hash)"
 if [[ "$before_hash" != "$after_hash" ]]; then
-  printf 'Dry-run changed files in system configuration, package database, local binaries, or HOME\n' >&2
+  printf 'Dry-run changed system files, installed packages, local binaries, or HOME\n' >&2
   exit 1
 fi
 
@@ -164,14 +192,26 @@ printf '%s\n' "Installing yq and verifying the GitHub release digest"
 command -v yq >/dev/null
 yq --version
 
+printf '%s\n' "Installing pinned Node.js and fnm releases"
+./install.sh --only nodejs
+eval "$(fnm env --shell bash)"
+[[ "$(node --version)" == v26.14.0 ]] || {
+  printf 'Expected Node.js v26.14.0, found %s\n' "$(node --version)" >&2
+  exit 1
+}
+
 printf '%s\n' "Checking idempotent repeat"
-repeat_output="$(./install.sh --only jq,yq)"
+repeat_output="$(./install.sh --only jq,yq,nodejs)"
 grep -Fq 'jq is already installed; skipping' <<< "$repeat_output" || {
   printf 'Second install did not skip jq\n' >&2
   exit 1
 }
 grep -Fq 'yq is already installed; skipping' <<< "$repeat_output" || {
   printf 'Second install did not skip yq\n' >&2
+  exit 1
+}
+grep -Fq 'Node.js and npm are already installed; skipping' <<< "$repeat_output" || {
+  printf 'Second install did not skip Node.js\n' >&2
   exit 1
 }
 

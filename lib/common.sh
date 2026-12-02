@@ -175,18 +175,22 @@ github_asset_info_from_release() {
   printf '%s\t%s\n' "$url" "${checksum#sha256:}"
 }
 
-github_latest_asset_info() {
-  local repository="$1" pattern="$2" release
+github_release_asset_info() {
+  local repository="$1" release_ref="$2" pattern="$3" release
   have curl || { warn "curl is required to fetch GitHub release metadata"; return 1; }
   have sha256sum || { warn "sha256sum is required to verify GitHub release assets"; return 1; }
-  release="$(curl -fsSL "https://api.github.com/repos/$repository/releases/latest")" || {
-    warn "Failed to fetch the latest release metadata for $repository"
+  release="$(curl -fsSL "https://api.github.com/repos/$repository/releases/$release_ref")" || {
+    warn "Failed to fetch release metadata ($release_ref) for $repository"
     return 1
   }
   github_asset_info_from_release "$release" "$pattern" || {
     warn "Unable to select a checksummed release asset from $repository"
     return 1
   }
+}
+
+github_latest_asset_info() {
+  github_release_asset_info "$1" latest "$2"
 }
 
 github_install_binary() {
