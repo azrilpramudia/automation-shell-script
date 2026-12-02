@@ -46,15 +46,19 @@ _iot_install_appimage() {
   if [ "${FORCE:-0}" != 1 ] && [ -x "$appimage" ]; then
     ok "$app_name is already installed; skipping download"
   elif [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m download the latest %s AppImage from %s\n' "$app_name" "$repository"
+    printf '\033[0;36m[dry-run]\033[0m download and verify the latest %s AppImage from %s\n' "$app_name" "$repository"
     printf '\033[0;36m[dry-run]\033[0m install AppImage at %s\n' "$appimage"
   else
-    local url tmp
-    url="$(github_latest_asset "$repository" "$pattern")" || return 1
+    local asset_info url checksum tmp
+    have curl || pkg_install curl
+    have sha256sum || pkg_install coreutils
+    asset_info="$(github_latest_asset_info "$repository" "$pattern")" || return 1
+    IFS=$'\t' read -r url checksum <<< "$asset_info"
     tmp="$(mktemp -d)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmp'" EXIT
     run curl -fsSL -o "$tmp/$filename" "$url"
+    verify_sha256 "$checksum" "$tmp/$filename" "$app_name" || return 1
     run mkdir -p "$app_dir"
     run install -m 0755 "$tmp/$filename" "$appimage"
   fi
@@ -104,30 +108,23 @@ install_winbox() {
   local executable="$app_dir/WinBox"
   have curl || pkg_install curl
   have unzip || pkg_install unzip
+  have sha256sum || pkg_install coreutils
 
   if [ "${FORCE:-0}" != 1 ] && [ -x "$executable" ]; then
     ok "WinBox is already installed; skipping download"
   elif [ "$DRY_RUN" = 1 ]; then
-    printf "\033[0;36m[dry-run]\033[0m find the latest Linux 64-bit WinBox ZIP on MikroTik's download page\n"
+    printf "\033[0;36m[dry-run]\033[0m download WinBox 4.5 and verify its pinned SHA-256 checksum\n"
     printf '\033[0;36m[dry-run]\033[0m install WinBox at %s\n' "$executable"
   else
-    local page url tmp binary
-    page="$(curl -fsSL https://mikrotik.com/download/winbox/)" || {
-      warn "Failed to fetch MikroTik's WinBox download page"
-      return 1
-    }
-    url="$(printf '%s\n' "$page" |
-      grep -oE 'https://download\.mikrotik\.com/routeros/winbox/[0-9]+(\.[0-9]+)*/WinBox_Linux\.zip' |
-      head -n 1)" || true
-    [ -n "$url" ] || {
-      warn "Could not find the Linux 64-bit WinBox download URL"
-      return 1
-    }
-
+    local url tmp binary checksum
+    url=https://download.mikrotik.com/routeros/winbox/4.5/WinBox_Linux.zip
+    checksum=5192817089eb91ac5d03edc68661b2603ef81f8098627ab4fd9425b6cc7546a2
     tmp="$(mktemp -d)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmp'" EXIT
     run curl -fsSL -o "$tmp/winbox.zip" "$url"
+    verify_sha256 "$checksum" "$tmp/winbox.zip" "WinBox 4.5" || return 1
+    run unzip -tq "$tmp/winbox.zip"
     run unzip -q "$tmp/winbox.zip" -d "$tmp/unpacked"
     binary="$(find "$tmp/unpacked" -type f \( -name WinBox -o -name winbox \) -print -quit)"
     [ -n "$binary" ] || {

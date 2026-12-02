@@ -10,24 +10,27 @@ install_nodejs() {
 
   have curl || pkg_install curl
   have unzip || pkg_install unzip
+  have sha256sum || pkg_install coreutils
 
-  local arch asset tmp zsh_line bash_line rc
+  local arch asset pattern asset_info url checksum tmp zsh_line bash_line rc
   case "$(get_arch)" in
-    amd64) arch=x64; asset=fnm-linux.zip ;;
-    arm64) arch=arm64; asset=fnm-linux-arm64.zip ;;
+    amd64) arch=x64; asset=fnm-linux.zip; pattern='fnm-linux\.zip$' ;;
+    arm64) arch=arm64; asset=fnm-linux-arm64.zip; pattern='fnm-linux-arm64\.zip$' ;;
   esac
 
   log "Installing fnm for ${arch}"
   if [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m download %s from the latest fnm release\n' "$asset"
+    printf '\033[0;36m[dry-run]\033[0m download and verify %s from the latest fnm release\n' "$asset"
     printf '\033[0;36m[dry-run]\033[0m install fnm to /usr/local/bin/fnm\n'
   else
     tmp="$(mktemp -d)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmp'" EXIT
 
-    run curl -fsSL -o "$tmp/fnm.zip" \
-      "https://github.com/Schniz/fnm/releases/latest/download/${asset}"
+    asset_info="$(github_latest_asset_info Schniz/fnm "$pattern")" || return 1
+    IFS=$'\t' read -r url checksum <<< "$asset_info"
+    run curl -fsSL -o "$tmp/fnm.zip" "$url"
+    verify_sha256 "$checksum" "$tmp/fnm.zip" fnm || return 1
     run unzip -o "$tmp/fnm.zip" -d "$tmp"
     run chmod 0755 "$tmp/fnm"
     run "${SUDO[@]}" install -m 0755 "$tmp/fnm" /usr/local/bin/fnm

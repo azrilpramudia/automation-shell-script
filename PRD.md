@@ -14,7 +14,7 @@ After installing a new operating system, run one command to create a ready-to-us
 
 - **Target distributions:** Debian 13 and Fedora. Other apt-/dnf-based derivatives may be detected by the shared library but are not official targets unless separately validated.
 - **Target architecture:** x86_64. The shared architecture helper recognizes aarch64 too, but the complete tool catalog has not been validated on ARM64.
-- **Validation status:** Debian 13 and Fedora 45 container smoke tests cover the `jq` installation and repeat-run path only. Full tool-catalog support is not yet established; see the README for the latest results.
+- **Validation status:** Debian 13 and Fedora 45 container smoke tests cover the `jq` package path and `yq` release-digest verification/install path. Full tool-catalog support is not yet established; see the README for the latest results.
 - **User:** one personal user with `sudo` privileges.
 - **Roles covered:** backend (Go), DevOps, network engineering, sysadmin, and IoT.
 
@@ -89,13 +89,14 @@ Dotfiles are kept in the separate `azrilpramudia/dotfiles` repository.
 
 - Pass ShellCheck without significant warnings.
 - Do not store secrets (tokens, keys) in the repository.
-- Verify every binary download (version and exit status) and report clear errors.
+- Pin versions and verify SHA-256 digests for critical standalone binaries; verify GitHub release assets against their published API digests and fail clearly if a digest is missing or mismatched.
+- Update pinned versions and their architecture-specific digests together. Package-manager installs rely on apt/dnf repository signature verification.
 - Do not run destructive commands (delete user data, format disks).
 
 ## 9. Test plan
 
 1. **CI:** on pushes and pull requests, run Bash syntax checks, ShellCheck, profile-entry validation, and `test.sh`.
-2. **Container smoke stage:** `test.sh` checks shell syntax, installer CLI, profile entries, and the `jq` package installation/idempotency path in `debian:13` and `fedora:latest` containers. It does not validate package names for the full catalog.
+2. **Container smoke stage:** `test.sh` checks shell syntax, installer CLI, profile entries, `jq` package installation, and `yq` GitHub release digest verification/install in `debian:13` and `fedora:latest` containers. It does not validate package names for the full catalog.
 3. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run `bootstrap.sh`, check the results, run it again to test idempotency, then revert the snapshot after each fix.
 4. **Physical laptop:** only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 

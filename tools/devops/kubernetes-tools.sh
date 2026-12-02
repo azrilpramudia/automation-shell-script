@@ -18,28 +18,24 @@ install_kubectl() {
 
   local arch version url tmp checksum
   arch="$(get_arch)"
+  version=v1.37.3
+  case "$arch" in
+    amd64) checksum=9a1b55af2795b25dd288dbef62387db9b5530087ab918d28c6ad067f2e3cb07c ;;
+    arm64) checksum=da160b41491cc5c5e575d78bb665810fb900f70fad666d834094b24ec56d304f ;;
+  esac
   if [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m resolve the latest stable kubectl release and verify its SHA-256 checksum\n'
+    printf '\033[0;36m[dry-run]\033[0m download kubectl %s and verify its pinned SHA-256 checksum\n' "$version"
     printf '\033[0;36m[dry-run]\033[0m install kubectl for linux/%s to /usr/local/bin/kubectl\n' "$arch"
     return 0
   fi
 
-  version="$(curl -fsSL https://dl.k8s.io/release/stable.txt)" || {
-    warn "Could not determine the latest stable kubectl release"
-    return 1
-  }
   url="https://dl.k8s.io/release/${version}/bin/linux/${arch}/kubectl"
   tmp="$(mktemp -d)"
   # shellcheck disable=SC2064
   trap "rm -rf '$tmp'" EXIT
 
   run curl -fsSL -o "$tmp/kubectl" "$url"
-  run curl -fsSL -o "$tmp/kubectl.sha256" "${url}.sha256"
-  checksum="$(cat "$tmp/kubectl.sha256")"
-  if ! printf '%s  %s\n' "$checksum" "$tmp/kubectl" | sha256sum --check --status; then
-    warn "kubectl checksum verification failed"
-    return 1
-  fi
+  verify_sha256 "$checksum" "$tmp/kubectl" "kubectl ${version}" || return 1
   run "${SUDO[@]}" install -m 0755 "$tmp/kubectl" /usr/local/bin/kubectl
 }
 
@@ -70,25 +66,18 @@ install_helm() {
   have curl || pkg_install curl
   have tar || pkg_install tar
 
-  local arch release version url tmp checksum binary_path
+  local arch version url tmp checksum binary_path
   arch="$(get_arch)"
+  version=4.3.2
+  case "$arch" in
+    amd64) checksum=d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983 ;;
+    arm64) checksum=df31cb61680ef728f82c770e5280dd565617bee6b039d37e85c677288be4bbb0 ;;
+  esac
   if [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m resolve the latest Helm release and download its linux/%s archive\n' "$arch"
+    printf '\033[0;36m[dry-run]\033[0m download Helm %s and verify its pinned SHA-256 checksum for linux/%s\n' "$version" "$arch"
     printf '\033[0;36m[dry-run]\033[0m verify and install Helm to /usr/local/bin/helm\n'
     return 0
   fi
-
-  release="$(curl -fsSL https://api.github.com/repos/helm/helm/releases/latest)" || {
-    warn "Could not determine the latest Helm release"
-    return 1
-  }
-  version="$(printf '%s\n' "$release" |
-    sed -nE 's/^[[:space:]]*"tag_name":[[:space:]]*"v([^"]+)".*/\1/p' |
-    sed -n '1p')"
-  [ -n "$version" ] || {
-    warn "The latest Helm release response did not contain a valid version"
-    return 1
-  }
 
   url="https://get.helm.sh/helm-v${version}-linux-${arch}.tar.gz"
   tmp="$(mktemp -d)"
@@ -96,12 +85,7 @@ install_helm() {
   trap "rm -rf '$tmp'" EXIT
 
   run curl -fsSL -o "$tmp/helm.tar.gz" "$url"
-  run curl -fsSL -o "$tmp/helm.sha256sum" "${url}.sha256sum"
-  checksum="$(awk 'NR == 1 { print $1 }' "$tmp/helm.sha256sum")"
-  if ! printf '%s  %s\n' "$checksum" "$tmp/helm.tar.gz" | sha256sum --check --status; then
-    warn "Helm checksum verification failed"
-    return 1
-  fi
+  verify_sha256 "$checksum" "$tmp/helm.tar.gz" "Helm ${version}" || return 1
   run tar -xzf "$tmp/helm.tar.gz" -C "$tmp" "linux-${arch}/helm"
   binary_path="$tmp/linux-${arch}/helm"
   [ -f "$binary_path" ] || {
@@ -119,8 +103,8 @@ install_kind() {
 
   local arch
   arch="$(get_arch)"
-  url_install_binary kind \
-    "https://kind.sigs.k8s.io/dl/latest/kind-linux-${arch}" kind
+  github_install_binary kind kubernetes-sigs/kind \
+    "kind-linux-${arch}$" kind
 }
 
 install_k3d() {

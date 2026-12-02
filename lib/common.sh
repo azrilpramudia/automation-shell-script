@@ -70,6 +70,23 @@ pkg_install() {
   fi
 }
 
+verify_sha256() {
+  local expected="$1" file="$2" label="${3:-$2}"
+
+  if ! [[ "$expected" =~ ^[[:xdigit:]]{64}$ ]]; then
+    warn "$label has an invalid SHA-256 checksum"
+    return 1
+  fi
+  if ! have sha256sum; then
+    warn "sha256sum is required to verify $label"
+    return 1
+  fi
+  if ! printf '%s  %s\n' "$expected" "$file" | sha256sum --check --status; then
+    warn "$label checksum verification failed"
+    return 1
+  fi
+}
+
 go_tool_install() {
   local go_bin
   if [ -x /usr/local/go/bin/go ]; then
@@ -85,46 +102,118 @@ go_tool_install() {
   run "$go_bin" install "$@"
 }
 
-github_latest_asset() {
-  local repository="$1" pattern="$2" release url
-  have curl || pkg_install curl
+github_asset_info_from_release() {
+  local release="$1" pattern="$2" asset_info url checksum
+
+  asset_info="$(printf '%s\n' "$release" | awk -v pattern="$pattern" '
+    function brace_delta(text, i, char, in_string, escaped, delta) {
+      in_string=0
+      escaped=0
+      delta=0
+      for (i=1; i<=length(text); i++) {
+        char=substr(text, i, 1)
+        if (escaped) {
+          escaped=0
+          continue
+        }
+        if (char == "\\" && in_string) {
+          escaped=1
+          continue
+        }
+        if (char == "\"") {
+          in_string=!in_string
+        } else if (!in_string && char == "{") {
+          delta++
+        } else if (!in_string && char == "}") {
+          delta--
+        }
+      }
+      return delta
+    }
+    /"assets"[[:space:]]*:[[:space:]]*\[/ { in_assets=1; next }
+    in_assets && /^[[:space:]]*\][,]?[[:space:]]*$/ { exit }
+    in_assets {
+      if (depth == 1 && /"digest"[[:space:]]*:/) {
+        value=$0
+        if (value ~ /"digest"[[:space:]]*:[[:space:]]*null/) {
+          checksum=""
+        } else {
+          sub(/^.*"digest"[[:space:]]*:[[:space:]]*"/, "", value)
+          sub(/".*$/, "", value)
+          checksum=value
+        }
+      }
+      if (depth == 1 && /"browser_download_url"[[:space:]]*:/) {
+        value=$0
+        sub(/^.*"browser_download_url"[[:space:]]*:[[:space:]]*"/, "", value)
+        sub(/".*$/, "", value)
+        url=value
+      }
+      depth+=brace_delta($0)
+      if (depth == 0 && url ~ pattern) {
+        print url "\t" checksum
+        found=1
+        exit
+      }
+      if (depth == 0) {
+        url=""
+        checksum=""
+      }
+    }
+    END { if (!found) exit 1 }
+  ')"
+  if [ -z "$asset_info" ]; then
+    warn "No release asset matching '$pattern' was found"
+    return 1
+  fi
+
+  IFS=$'\t' read -r url checksum <<< "$asset_info"
+  if ! [[ "$checksum" =~ ^sha256:[[:xdigit:]]{64}$ ]]; then
+    warn "The release asset for $url does not provide a valid SHA-256 digest"
+    return 1
+  fi
+  printf '%s\t%s\n' "$url" "${checksum#sha256:}"
+}
+
+github_latest_asset_info() {
+  local repository="$1" pattern="$2" release
+  have curl || { warn "curl is required to fetch GitHub release metadata"; return 1; }
+  have sha256sum || { warn "sha256sum is required to verify GitHub release assets"; return 1; }
   release="$(curl -fsSL "https://api.github.com/repos/$repository/releases/latest")" || {
     warn "Failed to fetch the latest release metadata for $repository"
     return 1
   }
-  url="$(printf '%s\n' "$release" |
-    sed -nE 's/^[[:space:]]*"browser_download_url":[[:space:]]*"([^"]+)".*/\1/p' |
-    grep -E "$pattern" |
-    sed -n '1p')" || true
-  [ -n "$url" ] || {
-    warn "No release asset matching '$pattern' was found for $repository"
+  github_asset_info_from_release "$release" "$pattern" || {
+    warn "Unable to select a checksummed release asset from $repository"
     return 1
   }
-  printf '%s\n' "$url"
 }
 
 github_install_binary() {
   local tool="$1" repository="$2" pattern="$3" binary="$4"
-  local archive_member="${5:-}" url tmp asset binary_path
+  local archive_member="${5:-}" asset_info url checksum tmp asset binary_path
 
   have curl || pkg_install curl
+  have sha256sum || pkg_install coreutils
   if [ -n "$archive_member" ]; then
     have tar || pkg_install tar
   fi
 
   if [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m download the latest %s release asset from %s\n' "$tool" "$repository"
+    printf '\033[0;36m[dry-run]\033[0m download the latest %s release asset from %s and verify its SHA-256 digest\n' "$tool" "$repository"
     printf '\033[0;36m[dry-run]\033[0m install %s to /usr/local/bin/%s\n' "$tool" "$binary"
     return 0
   fi
 
-  url="$(github_latest_asset "$repository" "$pattern")" || return 1
+  asset_info="$(github_latest_asset_info "$repository" "$pattern")" || return 1
+  IFS=$'\t' read -r url checksum <<< "$asset_info"
   tmp="$(mktemp -d)"
   # shellcheck disable=SC2064
   trap "rm -rf '$tmp'" EXIT
   asset="$tmp/${url##*/}"
 
   run curl -fsSL -o "$asset" "$url"
+  verify_sha256 "$checksum" "$asset" "$tool" || return 1
   if [ -n "$archive_member" ]; then
     run tar -xzf "$asset" -C "$tmp" "$archive_member"
     binary_path="$tmp/$archive_member"
@@ -140,47 +229,31 @@ github_install_binary() {
 }
 
 github_install_package() {
-  local tool="$1" repository="$2" pattern="$3" url tmp package
+  local tool="$1" repository="$2" pattern="$3" asset_info url checksum tmp package
 
   have curl || pkg_install curl
+  have sha256sum || pkg_install coreutils
   if [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m download the latest %s package from %s\n' "$tool" "$repository"
+    printf '\033[0;36m[dry-run]\033[0m download the latest %s package from %s and verify its SHA-256 digest\n' "$tool" "$repository"
     printf '\033[0;36m[dry-run]\033[0m install package with %s\n' "$PM"
     return 0
   fi
 
-  url="$(github_latest_asset "$repository" "$pattern")" || return 1
+  asset_info="$(github_latest_asset_info "$repository" "$pattern")" || return 1
+  IFS=$'\t' read -r url checksum <<< "$asset_info"
   tmp="$(mktemp -d)"
   # shellcheck disable=SC2064
   trap "rm -rf '$tmp'" EXIT
   package="$tmp/${url##*/}"
 
   run curl -fsSL -o "$package" "$url"
+  verify_sha256 "$checksum" "$package" "$tool" || return 1
   if [ "$PM" = apt ]; then
     pkg_update
     run "${SUDO[@]}" apt-get install -y "$package"
   else
     run "${SUDO[@]}" dnf install -y "$package"
   fi
-}
-
-url_install_binary() {
-  local tool="$1" url="$2" binary="$3" tmp
-
-  have curl || pkg_install curl
-  if [ "$DRY_RUN" = 1 ]; then
-    printf '\033[0;36m[dry-run]\033[0m download %s from %s\n' "$tool" "$url"
-    printf '\033[0;36m[dry-run]\033[0m install %s to /usr/local/bin/%s\n' "$tool" "$binary"
-    return 0
-  fi
-
-  tmp="$(mktemp -d)"
-  # shellcheck disable=SC2064
-  trap "rm -rf '$tmp'" EXIT
-
-  run curl -fsSL -o "$tmp/$binary" "$url"
-  run chmod 0755 "$tmp/$binary"
-  run "${SUDO[@]}" install -m 0755 "$tmp/$binary" "/usr/local/bin/$binary"
 }
 
 # ---------- Tool registration ----------

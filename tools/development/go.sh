@@ -10,14 +10,15 @@ install_go() {
 
   have curl || pkg_install curl
 
-  local ver arch url tmp
+  local ver arch url checksum tmp
   arch="$(get_arch)"
-  ver="$(curl -fsSL 'https://go.dev/VERSION?m=text' | head -n1)"
-  if ! [[ "$ver" =~ ^go[0-9]+\.[0-9]+ ]]; then
-    warn "Failed to read the latest Go version (received: '${ver}')"
-    return 1
-  fi
-  url="https://go.dev/dl/${ver}.linux-${arch}.tar.gz"
+  ver=1.27.4
+  case "$arch" in
+    amd64) checksum=7226736c2339719cda28fbf3a54d71aa63bcefe376e98cef00034268dab24840 ;;
+    arm64) checksum=3392582988a273a87ab5043ee1b2c9c17a2c3c00580bf9326c47a2e0aaaeac92 ;;
+  esac
+  have sha256sum || pkg_install coreutils
+  url="https://go.dev/dl/go${ver}.linux-${arch}.tar.gz"
 
   log "Installing ${ver} (${arch})"
   tmp="$(mktemp -d)"
@@ -25,7 +26,10 @@ install_go() {
   trap "rm -rf '$tmp'" EXIT
 
   run curl -fsSL -o "$tmp/go.tgz" "$url"
-  [ "$DRY_RUN" = 1 ] || gzip -t "$tmp/go.tgz"
+  if [ "$DRY_RUN" != 1 ]; then
+    verify_sha256 "$checksum" "$tmp/go.tgz" "Go ${ver}" || return 1
+    run gzip -t "$tmp/go.tgz"
+  fi
   run "${SUDO[@]}" rm -rf /usr/local/go
   run "${SUDO[@]}" tar -C /usr/local -xzf "$tmp/go.tgz"
 

@@ -90,11 +90,59 @@ grep -Fq '[dry-run]' <<< "$dry_run_output" || {
   printf 'Expected dry-run output was not produced\n' >&2
   exit 1
 }
+./install.sh --dry-run --only go,neovim,kubectl,helm >/dev/null
+
+printf '%s\n' "Checking checksum verification helpers"
+source lib/common.sh
+checksum_test_dir="$(mktemp -d)"
+trap 'rm -rf "$checksum_test_dir"' EXIT
+printf 'installer checksum test\n' > "$checksum_test_dir/fixture"
+expected_checksum="$(sha256sum "$checksum_test_dir/fixture" | awk '{print $1}')"
+verify_sha256 "$expected_checksum" "$checksum_test_dir/fixture" fixture
+if verify_sha256 "$(printf '%064d' 0)" "$checksum_test_dir/fixture" fixture 2>/dev/null; then
+  printf 'Checksum verifier accepted an incorrect digest\n' >&2
+  exit 1
+fi
+
+release_fixture='{
+  "assets": [
+    {
+      "uploader": {
+        "login": "fixture"
+      },
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "browser_download_url": "https://example.test/tool-linux-amd64"
+    }
+  ]
+}'
+asset_info="$(github_asset_info_from_release "$release_fixture" 'tool-linux-amd64$')"
+IFS=$'\t' read -r asset_url asset_checksum <<< "$asset_info"
+expected_fixture_digest=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+[[ "$asset_url" == https://example.test/tool-linux-amd64 && "$asset_checksum" == "$expected_fixture_digest" ]] || {
+  printf 'GitHub asset digest parsing returned unexpected data\n' >&2
+  exit 1
+}
+missing_digest_fixture='{
+  "assets": [
+    {
+      "browser_download_url": "https://example.test/tool-linux-amd64"
+    }
+  ]
+}'
+if github_asset_info_from_release "$missing_digest_fixture" 'tool-linux-amd64$' >/dev/null 2>&1; then
+  printf 'GitHub asset parser accepted an asset without a digest\n' >&2
+  exit 1
+fi
 
 printf '%s\n' "Installing jq through the installer"
 ./install.sh --only jq
 command -v jq >/dev/null
 jq --version
+
+printf '%s\n' "Installing yq and verifying the GitHub release digest"
+./install.sh --only yq
+command -v yq >/dev/null
+yq --version
 
 printf '%s\n' "Checking idempotent repeat"
 repeat_output="$(./install.sh --only jq)"

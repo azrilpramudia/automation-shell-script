@@ -2,7 +2,7 @@
 
 An automated installer for a personal Linux workstation. After reinstalling the operating system, run one command, choose tools from a checklist (or use a preset), and install everything without manual setup.
 
-The first-version targets are **Debian 13** and **Fedora**. The installer detects apt-based and dnf-based systems, but other Debian-/Red Hat-derived distributions are not officially validated. The current container smoke test covers only the `jq` installation path, not the full tool catalog.
+The first-version targets are **Debian 13** and **Fedora**. The installer detects apt-based and dnf-based systems, but other Debian-/Red Hat-derived distributions are not officially validated. The current container smoke test covers the `jq` package path and `yq` GitHub release checksum path, not the full tool catalog.
 
 > **Status:** In development. See [PRD.md](PRD.md) for goals, scope, and decisions.
 
@@ -82,6 +82,10 @@ The installer currently registers 132 selectable tool entries; `./install.sh --l
 | General tools           | Distribution repositories (apt/dnf)        | tmux, nginx, VLC, `ripgrep`, `htop`                                |
 | Specialized tools       | User-local AppImage + desktop entry        | Arduino IDE 2, MQTT Explorer                                       |
 
+## Download integrity
+
+Go, Neovim, `kubectl`, Helm, and WinBox use pinned versions with checked-in SHA-256 digests. GitHub release assets selected by the installer are verified against the SHA-256 digest in the release API metadata; installation fails if the selected asset has no valid digest or the file does not match it. When updating a pinned version, update its architecture-specific digest at the same time. Packages installed from apt/dnf repositories continue to use the package manager's signature verification.
+
 ## Repository structure
 
 ```
@@ -124,7 +128,7 @@ Guidelines:
 
 Do not test on your primary laptop first.
 
-1. **Quick stage:** `./test.sh` requires Docker or Podman and runs smoke tests in `debian:13` and `fedora:latest` containers. It checks shell syntax, installer CLI and profile entries, then installs `jq` through the installer and verifies repeat-run idempotency. It does not install the full tool catalog.
+1. **Quick stage:** `./test.sh` requires Docker or Podman and runs smoke tests in `debian:13` and `fedora:latest` containers. It checks shell syntax, installer CLI and profile entries, installs `jq` through the distro package manager, and installs `yq` after verifying its GitHub release digest. It does not install the full tool catalog.
 2. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run the installer, check the results, run it again to test idempotency, then revert the snapshot after each fix.
 3. **Physical laptop:** proceed only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 
@@ -141,8 +145,8 @@ GitHub Actions runs Bash syntax checks, ShellCheck, profile validation, and the 
 
 | Distribution | Image used              | Result |
 | ------------ | ----------------------- | ------ |
-| Debian       | `debian:13`             | `jq` install and repeat-run smoke test passed |
-| Fedora       | `fedora:latest` (45 at last run) | `jq` install and repeat-run smoke test passed |
+| Debian       | `debian:13`             | `jq` package and `yq` checksum/install smoke tests passed |
+| Fedora       | `fedora:latest` (45 at last run) | `jq` package and `yq` checksum/install smoke tests passed |
 
 These are smoke-test results, not full validation of all tools, profiles, hardware, or upgrades.
 
