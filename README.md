@@ -21,10 +21,14 @@ Supports the **Debian** and **Red Hat (Fedora)** families.
 On a newly installed operating system:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<username>/my-setup/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/azrilpramudia/automation-shell-script/main/bootstrap.sh | bash
 ```
 
-`bootstrap.sh` installs `git`, `curl`, and `whiptail` (`newt` on Fedora), clones this repository, and then runs `install.sh`.
+`bootstrap.sh` installs `git`, `curl`, and `whiptail` (`newt` on Fedora), clones this repository, and then runs `install.sh`. Installer options can be passed through:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/azrilpramudia/automation-shell-script/main/bootstrap.sh | bash -s -- --profile backend
+```
 
 Or install manually:
 
@@ -117,7 +121,7 @@ Guidelines:
 
 Do not test on your primary laptop first.
 
-1. **Quick stage:** `./test.sh` runs the installer in `debian:13` and `fedora:latest` containers. It catches incorrect package names and syntax errors.
+1. **Quick stage:** `./test.sh` requires Docker or Podman and runs smoke tests in `debian:13` and `fedora:latest` containers. It checks shell syntax, installer CLI and profile entries, then installs `jq` through the installer and verifies repeat-run idempotency. It does not install the full tool catalog.
 2. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run the installer, check the results, run it again to test idempotency, then revert the snapshot after each fix.
 3. **Physical laptop:** proceed only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 
