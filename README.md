@@ -2,9 +2,9 @@
 
 An automated installer for a personal Linux workstation. After reinstalling the operating system, run one command, choose tools from a checklist (or use a preset), and install everything without manual setup.
 
-Supports the **Debian** and **Red Hat (Fedora)** families.
+The first-version targets are **Debian 13** and **Fedora**. The installer detects apt-based and dnf-based systems, but other Debian-/Red Hat-derived distributions are not officially validated. The current container smoke test covers only the `jq` installation path, not the full tool catalog.
 
-> **Status:** In development (draft). This document describes the plan and will be updated as the scripts are completed. See [PRD.md](PRD.md) for the goals, scope, and decisions.
+> **Status:** In development. See [PRD.md](PRD.md) for goals, scope, and decisions.
 
 ## Features
 
@@ -14,7 +14,7 @@ Supports the **Debian** and **Red Hat (Fedora)** families.
 - Idempotent: safe to run repeatedly; installed tools are skipped.
 - A failure in one tool does not stop the others; failures are reported in the summary.
 - Automated post-install steps (the `docker` and `dialout` groups, udev rules, Go PATH, and zsh).
-- Dotfiles managed with GNU Stow.
+- Optional dotfiles setup clones a separate repository and creates symlinks; existing files are backed up.
 
 ## Installation
 
@@ -33,8 +33,8 @@ curl -fsSL https://raw.githubusercontent.com/azrilpramudia/automation-shell-scri
 Or install manually:
 
 ```bash
-git clone https://github.com/<username>/my-setup.git
-cd my-setup
+git clone https://github.com/azrilpramudia/automation-shell-script.git
+cd automation-shell-script
 ./install.sh
 ```
 
@@ -50,11 +50,13 @@ cd my-setup
 ./install.sh --dry-run --only go # print commands without running them
 ```
 
-After installation, log in again for group and shell changes to take effect, then restore dotfiles:
+Log out and back in for group and shell changes to take effect. To install or refresh dotfiles from the separate `azrilpramudia/dotfiles` repository:
 
 ```bash
-cd dotfiles && stow nvim tmux rofi zsh
+./install.sh --only dotfiles
 ```
+
+The dotfiles checkout defaults to `~/.dotfiles`; linked files that already exist are moved to `~/.my-setup-backup/` before symlinks are created. Override the source or checkout directory with `DOTFILES_REPO` or `DOTFILES_DIR`.
 
 ## Profiles
 
@@ -67,7 +69,7 @@ cd dotfiles && stow nvim tmux rofi zsh
 | `iot`      | Arduino IDE 2, MQTT Explorer, Winbox                                                                        |
 | `general`  | Fastfetch, Rofi, Google Chrome, Microsoft Edge, Cloudflare WARP, Tailscale, RustDesk, Mister Download Manager, Flatpak, Discord, Telegram, Spotify, Obsidian, VLC, Zoom |
 
-The complete list of 129 tools, including installation method, Debian/Fedora notes, priority, and status, is in [`docs/linux-installer-tool-catalog.xlsx`](docs/linux-installer-tool-catalog.xlsx).
+The installer currently registers 132 selectable tool entries; `./install.sh --list` is the authoritative live list. [`docs/linux-installer-tool-catalog.xlsx`](docs/linux-installer-tool-catalog.xlsx) is a supplementary planning catalog and currently documents 129 entries, so it may not cover every registered tool.
 
 ## Installation methods by tool type
 
@@ -83,18 +85,19 @@ The complete list of 129 tools, including installation method, Debian/Fedora not
 ## Repository structure
 
 ```
-my-setup/
+automation-shell-script/
 ├── bootstrap.sh        # first script to run on a new operating system
 ├── install.sh          # entry point: menu and CLI options
 ├── lib/common.sh       # distribution detection, pkg_install, register, logging
 ├── tools/              # installers grouped into backend/, devops/, network/, iot/, development/, desktop/, system/, and config/
 ├── profiles/           # profile tool lists (backend.txt, ...)
-├── dotfiles/           # nvim, tmux, rofi, zsh (for Stow)
 ├── docs/               # tool catalog and notes
 ├── test.sh             # tests in Debian and Fedora containers
 ├── PRD.md
 └── README.md
 ```
+
+Dotfiles are maintained in a separate repository, not in this checkout.
 
 ## Adding a tool
 
@@ -132,12 +135,16 @@ shellcheck install.sh bootstrap.sh lib/*.sh
 find tools -type f -name '*.sh' -print0 | xargs -0 shellcheck
 ```
 
-## Tested distributions
+GitHub Actions runs Bash syntax checks, ShellCheck, profile validation, and the container smoke tests on pushes and pull requests.
 
-| Distribution | Version | Status     |
-| ------------ | ------- | ---------- |
-| Debian       | latest  | Not tested |
-| Fedora       | latest  | Not tested |
+## Container smoke-tested distributions
+
+| Distribution | Image used              | Result |
+| ------------ | ----------------------- | ------ |
+| Debian       | `debian:13`             | `jq` install and repeat-run smoke test passed |
+| Fedora       | `fedora:latest` (45 at last run) | `jq` install and repeat-run smoke test passed |
+
+These are smoke-test results, not full validation of all tools, profiles, hardware, or upgrades.
 
 ## Notes and limitations
 

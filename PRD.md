@@ -1,4 +1,4 @@
-# PRD: my-setup (Automated Linux Installer)
+# PRD: automation-shell-script (my-setup)
 
 Status: Draft v0.1 · Owner: Azril · Use: personal
 
@@ -12,8 +12,9 @@ After installing a new operating system, run one command to create a ready-to-us
 
 ## 3. Targets
 
-- **Distributions:** Debian family (Debian) and Red Hat family (Fedora). Tested versions are recorded in the README.
-- **Architecture:** x86_64.
+- **Target distributions:** Debian 13 and Fedora. Other apt-/dnf-based derivatives may be detected by the shared library but are not official targets unless separately validated.
+- **Target architecture:** x86_64. The shared architecture helper recognizes aarch64 too, but the complete tool catalog has not been validated on ARM64.
+- **Validation status:** Debian 13 and Fedora 45 container smoke tests cover the `jq` installation and repeat-run path only. Full tool-catalog support is not yet established; see the README for the latest results.
 - **User:** one personal user with `sudo` privileges.
 - **Roles covered:** backend (Go), DevOps, network engineering, sysadmin, and IoT.
 
@@ -24,10 +25,10 @@ After installing a new operating system, run one command to create a ready-to-us
 - Interactive checklist menu (`whiptail`) and non-interactive modes: `--only`, `--profile`, and `--all`.
 - One tool per file in `tools/`, automatically discovered by the menu.
 - Preset profiles: `backend`, `devops`, `network`, `sysadmin`, `iot`, and `general`.
-- Automatic distribution detection and a shared `pkg_install` function for apt/dnf.
+- Automatic package-manager detection and a shared `pkg_install` function for apt/dnf. Official support is limited to the target distributions above; individual tools may have narrower support.
 - Installation methods by tool type: Flatpak for GUI applications, official tarballs or version managers for developer toolchains, official vendor repositories for other tools, and GitHub `.deb`/`.rpm` packages for selected tools.
 - Post-install steps: `usermod` (docker, dialout), udev rules, Go PATH, and `chsh` to zsh.
-- Dotfiles (nvim, tmux, rofi, zsh) managed with GNU Stow.
+- Optional dotfiles setup from the separate `azrilpramudia/dotfiles` repository. The installer clones it to `~/.dotfiles`, creates configured symlinks, and backs up existing destinations under `~/.my-setup-backup/`.
 - Idempotent scripts: safe to run repeatedly; one tool failing does not stop the others, and failures are reported at the end.
 - `--dry-run` mode that only prints the commands that would be run.
 
@@ -35,53 +36,54 @@ After installing a new operating system, run one command to create a ready-to-us
 
 - Ansible or Nix (may be considered later; the modular structure makes migration easier).
 - Other distributions (Arch, openSUSE, and so on) and macOS.
-- Managing system configuration beyond dotfiles (partitioning, drivers, kernel tuning).
+- Managing system configuration beyond the installer actions and configured dotfile links (partitioning, drivers, kernel tuning).
 - Managing licenses or paid application accounts.
 
 ## 5. Key decisions
 
-| Decision                            | Choice                                                                 | Rationale                                                                     |
-| ----------------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Scripting language                  | Modular Bash                                                           | No additional dependencies; suitable for one personal machine                 |
-| Interface                           | `whiptail` checklist + CLI flags                                       | Interactive for regular use; flags for automation and testing                 |
-| GUI applications                    | Flatpak                                                                | The same installation command works on Debian and Fedora                      |
-| Go, Node.js, Neovim                 | Official tarballs / version managers                                   | Distribution repository versions are often outdated                           |
-| Docker, VS Code, Chrome, etc.       | Official vendor repositories                                           | Updates are delivered through the package manager                             |
-| Interactive shell                   | zsh                                                                    | Many tools and scripts are documented for Bash                                |
-| Dotfiles                            | GNU Stow                                                               | Keeps configuration separate from the installer and makes restoring it easier |
-| Mister Download Manager alternative | Use directly (experimental Linux build), with Motrix/aria2 as fallback | A Linux version exists, but is still marked experimental                      |
+| Decision                            | Choice                                                                 | Rationale                                                              |
+| ----------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Scripting language                  | Modular Bash                                                           | No additional dependencies; suitable for one personal machine          |
+| Interface                           | `whiptail` checklist + CLI flags                                       | Interactive for regular use; flags for automation and testing          |
+| GUI applications                    | Flatpak                                                                | The same installation command works on Debian and Fedora               |
+| Go, Node.js, Neovim                 | Official tarballs / version managers                                   | Distribution repository versions are often outdated                    |
+| Docker, VS Code, Chrome, etc.       | Official vendor repositories                                           | Updates are delivered through the package manager                      |
+| Interactive shell                   | zsh                                                                    | Many tools and scripts are documented for Bash                         |
+| Dotfiles                            | Separate Git repository plus installer-managed symlinks and backups    | Keeps personal configuration separate while avoiding a Stow dependency |
+| Mister Download Manager alternative | Use directly (experimental Linux build), with Motrix/aria2 as fallback | A Linux version exists, but is still marked experimental               |
 
-The complete list of 129 tools is in `docs/linux-installer-tool-catalog.xlsx`: role, installation method, Debian/Fedora notes, priority, and status.
+The installer currently registers 132 selectable tool entries; `./install.sh --list` is the authoritative live list. `docs/linux-installer-tool-catalog.xlsx` is a supplementary planning catalog that currently documents 129 entries and may not cover every registered tool.
 
 ## 6. Repository structure
 
 ```
-my-setup/
+automation-shell-script/
 ├── bootstrap.sh        # first script to run on a new operating system
 ├── install.sh          # entry point: menu and CLI options
 ├── lib/common.sh       # distribution detection, pkg_install, register, logging
 ├── tools/              # one file per tool
 ├── profiles/           # backend.txt, devops.txt, network.txt, sysadmin.txt, iot.txt, general.txt
-├── dotfiles/           # nvim, tmux, rofi, zsh
 ├── docs/               # tool catalog and notes
 ├── test.sh             # tests in Debian and Fedora containers
 ├── PRD.md
 └── README.md
 ```
 
+Dotfiles are kept in the separate `azrilpramudia/dotfiles` repository.
+
 ## 7. Functional requirements
 
-| ID  | Requirement                                                             | Priority  |
-| --- | ----------------------------------------------------------------------- | --------- |
-| F1  | Detect the distribution through `/etc/os-release` and select apt or dnf | Required  |
-| F2  | Display a checklist menu from all files in `tools/`                     | Required  |
-| F3  | Run selected tools through `--only`, `--profile`, and `--all`           | Required  |
-| F4  | Idempotency: skip tools that are already installed                      | Required  |
-| F5  | A failed tool does not stop the process; summarize failures at the end  | Required  |
-| F6  | Post-install steps (groups, udev, PATH, chsh)                           | Required  |
-| F7  | `--dry-run`                                                             | Preferred |
-| F8  | A `bootstrap.sh` runnable with a single `curl ... \| bash` command      | Preferred |
-| F9  | Restore dotfiles with Stow                                              | Preferred |
+| ID  | Requirement                                                                                                               | Priority  |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | --------- |
+| F1  | Detect the package-manager family through `/etc/os-release` and select apt or dnf; officially target Debian 13 and Fedora | Required  |
+| F2  | Display a checklist menu from all files in `tools/`                                                                       | Required  |
+| F3  | Run selected tools through `--only`, `--profile`, and `--all`                                                             | Required  |
+| F4  | Idempotency: skip tools that are already installed                                                                        | Required  |
+| F5  | A failed tool does not stop the process; summarize failures at the end                                                    | Required  |
+| F6  | Post-install steps (groups, udev, PATH, chsh)                                                                             | Required  |
+| F7  | `--dry-run`                                                                                                               | Preferred |
+| F8  | A `bootstrap.sh` runnable with a single `curl ... \| bash` command                                                        | Preferred |
+| F9  | Optionally clone the separate dotfiles repository and create configured symlinks with backups                             | Preferred |
 
 ## 8. Non-functional requirements
 
@@ -92,13 +94,15 @@ my-setup/
 
 ## 9. Test plan
 
-1. **Quick stage:** use `test.sh` with `debian:13` and `fedora:latest` containers to check package names, distribution detection, and syntax.
-2. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run `bootstrap.sh`, check the results, run it again to test idempotency, then revert the snapshot after each fix.
-3. **Physical laptop:** only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
+1. **CI:** on pushes and pull requests, run Bash syntax checks, ShellCheck, profile-entry validation, and `test.sh`.
+2. **Container smoke stage:** `test.sh` checks shell syntax, installer CLI, profile entries, and the `jq` package installation/idempotency path in `debian:13` and `fedora:latest` containers. It does not validate package names for the full catalog.
+3. **Full stage:** use clean Debian and Fedora VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run `bootstrap.sh`, check the results, run it again to test idempotency, then revert the snapshot after each fix.
+4. **Physical laptop:** only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
 
 ## 10. Definition of done (v1.0)
 
-- [ ] Passes on clean Debian and Fedora VMs.
+- [ ] Passes on clean Debian 13 and Fedora VMs for the supported tool set.
+- [ ] GitHub Actions passes syntax, ShellCheck, profile-validation, and container-smoke jobs.
 - [ ] Runs twice without errors or duplication (repositories, PATH).
 - [ ] All **High** priority tools are installed and working.
 - [ ] Docker works without `sudo`, zsh is the default shell, and Go PATH is available.
@@ -129,6 +133,5 @@ my-setup/
 
 ## 13. Open questions
 
-- Which Debian and Fedora versions are official targets?
-- Should the repository be public or private?
-- Should dotfiles live in this repository or a separate one?
+- Should ARM64 become an officially supported architecture after the installer catalog has been validated there?
+- Should support expand to additional Debian-/Red Hat-derived distributions after dedicated testing?

@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    name: Syntax, ShellCheck, and profiles
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+
+      - name: Check Bash syntax
+        run: |
+          find . -type f -name '*.sh' -print0 | xargs -0 -r bash -n
+
+      - name: Run ShellCheck
+        run: |
+          shellcheck install.sh bootstrap.sh lib/*.sh
+          find tools -type f -name '*.sh' -print0 | xargs -0 -r shellcheck
+
+      - name: Validate profile tool names
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          available_tools="$(./install.sh --list | awk '{print $1}')"
+          for profile in profiles/*.txt; do
+            while IFS= read -r tool || [[ -n "$tool" ]]; do
+              case "$tool" in
+                ""|\#*) continue ;;
+              esac
+              if ! grep -Fxq -- "$tool" <<< "$available_tools"; then
+                printf 'Unknown tool "%s" in %s\n' "$tool" "$profile" >&2
+                exit 1
+              fi
+            done < "$profile"
+          done
+
+  container-smoke-tests:
+    name: Debian and Fedora smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Run container tests
+        run: ./test.sh
