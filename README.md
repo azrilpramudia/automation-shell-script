@@ -18,27 +18,51 @@ The first-version target combinations are **Debian 13 x86_64** and **Fedora 45 x
 
 ## Installation
 
-On a newly installed operating system:
+Bootstrap installs the prerequisites (`git`, `curl`, and `whiptail` on Debian
+or `newt` on Fedora), clones this repository, and starts the installer. To use
+the interactive text-based `whiptail` checklist, download and run the script
+from a terminal so it has access to the terminal input. Use **Space** to select
+or clear tools and **Enter** to continue.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/azrilpramudia/automation-shell-script/main/bootstrap.sh | bash
+curl -fsSLO https://raw.githubusercontent.com/azrilpramudia/automation-shell-script/main/bootstrap.sh
+less bootstrap.sh
+bash bootstrap.sh
 ```
 
-`bootstrap.sh` installs `git`, `curl`, and `whiptail` (`newt` on Fedora), clones this repository, and then runs `install.sh`. Installer options can be passed through:
+Pass installer options through bootstrap to skip the checklist. The pipe form
+is suitable for non-interactive choices:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/azrilpramudia/automation-shell-script/main/bootstrap.sh | bash -s -- --profile backend
+curl -fsSL https://raw.githubusercontent.com/azrilpramudia/automation-shell-script/main/bootstrap.sh | bash -s -- --only jq,yq
+curl -fsSL https://raw.githubusercontent.com/azrilpramudia/automation-shell-script/main/bootstrap.sh | bash -s -- --all
 ```
 
-Or install manually:
+For a dry-run or to inspect the available tools, clone the repository and run the
+installer directly:
 
 ```bash
 git clone https://github.com/azrilpramudia/automation-shell-script.git
 cd automation-shell-script
-./install.sh
+./install.sh --list
+./install.sh --dry-run --profile backend
 ```
 
-> Before running any script from the internet, read its contents first.
+`--dry-run` applies to tool installation only. When passed through bootstrap,
+bootstrap still installs its prerequisites and clones or updates the repository.
+Bootstrap supports `MY_SETUP_REPO_URL` to override the Git repository and
+`MY_SETUP_DIR` to choose the checkout directory. Export these before running
+bootstrap if needed:
+
+```bash
+export MY_SETUP_REPO_URL=https://github.com/azrilpramudia/automation-shell-script.git
+export MY_SETUP_DIR="$HOME/.local/share/automation-shell-script"
+bash bootstrap.sh --profile backend
+```
+
+Run bootstrap in a terminal with an interactive TTY to use the checklist; for
+headless sessions, pass `--profile`, `--only`, or `--all`.
 
 ## Usage
 
@@ -126,11 +150,7 @@ Guidelines:
 
 ## Testing
 
-Do not test on your primary laptop first.
-
-1. **Quick stage:** `./test.sh` requires Docker or Podman and runs smoke tests in `debian:13` and `fedora:45` containers on x86_64. It checks shell syntax, installer CLI and profile entries, previews the full catalog and every profile with `--dry-run` while checking system files and package inventory remain unchanged, installs `jq`, digest-verified `yq`, and pinned Node.js v26.14.0/fnm v1.39.0, then verifies they are skipped on a repeat run. A mocked package-manager failure also verifies that a failed tool is reported while the next tool is still attempted. Actual installation remains limited to these tools; it does not install the full tool catalog or profiles.
-2. **Full stage:** use clean Debian 13 and Fedora 45 x86_64 VMs with a `clean-install` snapshot (NAT networking, no shared folders). Run the installer, check the results, run it again to test idempotency, then revert the snapshot after each fix.
-3. **Physical laptop:** proceed only after both VMs pass, with data and dotfiles backed up. Manually check what cannot be tested in a VM: Arduino/ESP32 boards over USB, Wi-Fi/GPU drivers, suspend, and battery behavior.
+Do not run installation tests on your primary laptop. See the [testing guide](docs/testing.md) for what the automated checks cover, recorded results, and the unverified bootstrap/CI steps.
 
 Linting:
 
@@ -139,14 +159,14 @@ shellcheck install.sh bootstrap.sh lib/*.sh
 find tools -type f -name '*.sh' -print0 | xargs -0 shellcheck
 ```
 
-GitHub Actions runs Bash syntax checks, ShellCheck, profile validation, and the container smoke tests on pushes and pull requests.
+GitHub Actions is configured to run Bash syntax checks, ShellCheck, profile validation, and container smoke tests on pushes and pull requests. See the [testing guide](docs/testing.md) for the recorded workflow status.
 
 ## Supported target matrix and validation
 
 | Distribution | Architecture | Status |
 | ------------ | ------------ | ------ |
-| Debian 13    | x86_64       | Official target; container smoke tests passed for `jq` package installation and `yq` release-digest verification/install. |
-| Fedora 45    | x86_64       | Official target; container smoke tests passed for `jq` package installation and `yq` release-digest verification/install. |
+| Debian 13    | x86_64       | Official target; container smoke tests passed for `jq`, `yq` release-digest verification/install, and pinned fnm/Node.js installation. |
+| Fedora 45    | x86_64       | Official target; container smoke tests passed for `jq`, `yq` release-digest verification/install, and pinned fnm/Node.js installation. |
 | Debian 13, Fedora 45 | ARM64 | Not officially supported; helper recognizes ARM64, but the full tool catalog is not validated for it. |
 | Other apt-/dnf-based distributions | Any | Not officially supported or validated. Package-manager detection is not a compatibility guarantee. |
 
@@ -166,4 +186,4 @@ Smoke-test results do not validate the full tool catalog, profiles, hardware, or
 
 ## License
 
-Not yet specified.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
