@@ -183,7 +183,7 @@ github_release_asset_info() {
   local auth=()
   [ -z "${GITHUB_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
   release="$(curl -fsSL "${auth[@]}" "https://api.github.com/repos/$repository/releases/$release_ref")" || {
-    warn "Failed to fetch release metadata ($release_ref) for $repository"
+    warn "Failed to fetch release metadata ($release_ref) for $repository (HTTP 403 usually means the GitHub API rate limit; set GITHUB_TOKEN and retry)"
     return 1
   }
   github_asset_info_from_release "$release" "$pattern" || {
