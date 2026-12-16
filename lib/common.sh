@@ -179,7 +179,10 @@ github_release_asset_info() {
   local repository="$1" release_ref="$2" pattern="$3" release
   have curl || { warn "curl is required to fetch GitHub release metadata"; return 1; }
   have sha256sum || { warn "sha256sum is required to verify GitHub release assets"; return 1; }
-  release="$(curl -fsSL "https://api.github.com/repos/$repository/releases/$release_ref")" || {
+  # Set GITHUB_TOKEN to avoid the unauthenticated rate limit (60 requests/hour).
+  local auth=()
+  [ -z "${GITHUB_TOKEN:-}" ] || auth=(-H "Authorization: Bearer $GITHUB_TOKEN")
+  release="$(curl -fsSL "${auth[@]}" "https://api.github.com/repos/$repository/releases/$release_ref")" || {
     warn "Failed to fetch release metadata ($release_ref) for $repository"
     return 1
   }
@@ -250,6 +253,69 @@ github_install_package() {
   trap "rm -rf '$tmp'" EXIT
   package="$tmp/${url##*/}"
 
+  run curl -fsSL -o "$package" "$url"
+  verify_sha256 "$checksum" "$package" "$tool" || return 1
+  if [ "$PM" = apt ]; then
+    pkg_update
+    run "${SUDO[@]}" apt-get install -y "$package"
+  else
+    run "${SUDO[@]}" dnf install -y "$package"
+  fi
+}
+
+# Install from a pinned URL + SHA-256, for upstream releases that publish no
+# GitHub asset digest (so github_install_* cannot verify them).
+# pinned_install_binary <tool> <url> <sha256> <binary> [archive-member]
+pinned_install_binary() {
+  local tool="$1" url="$2" checksum="$3" binary="$4" archive_member="${5:-}"
+  local tmp asset binary_path
+
+  have curl || pkg_install curl
+  have sha256sum || pkg_install coreutils
+  [ -z "$archive_member" ] || have tar || pkg_install tar
+
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '\033[0;36m[dry-run]\033[0m download %s and verify its pinned SHA-256 checksum\n' "$url"
+    printf '\033[0;36m[dry-run]\033[0m install %s to /usr/local/bin/%s\n' "$tool" "$binary"
+    return 0
+  fi
+
+  tmp="$(mktemp -d)"
+  # shellcheck disable=SC2064
+  trap "rm -rf '$tmp'" EXIT
+  asset="$tmp/${url##*/}"
+  run curl -fsSL -o "$asset" "$url"
+  verify_sha256 "$checksum" "$asset" "$tool" || return 1
+  if [ -n "$archive_member" ]; then
+    run tar -xzf "$asset" -C "$tmp" "$archive_member"
+    binary_path="$tmp/$archive_member"
+  else
+    binary_path="$asset"
+  fi
+  [ -f "$binary_path" ] || {
+    warn "The release asset for $tool did not contain the expected binary"
+    return 1
+  }
+  run "${SUDO[@]}" install -m 0755 "$binary_path" "/usr/local/bin/$binary"
+}
+
+# pinned_install_package <tool> <url> <sha256>
+pinned_install_package() {
+  local tool="$1" url="$2" checksum="$3" tmp package
+
+  have curl || pkg_install curl
+  have sha256sum || pkg_install coreutils
+
+  if [ "$DRY_RUN" = 1 ]; then
+    printf '\033[0;36m[dry-run]\033[0m download %s and verify its pinned SHA-256 checksum\n' "$url"
+    printf '\033[0;36m[dry-run]\033[0m install package with %s\n' "$PM"
+    return 0
+  fi
+
+  tmp="$(mktemp -d)"
+  # shellcheck disable=SC2064
+  trap "rm -rf '$tmp'" EXIT
+  package="$tmp/${url##*/}"
   run curl -fsSL -o "$package" "$url"
   verify_sha256 "$checksum" "$package" "$tool" || return 1
   if [ "$PM" = apt ]; then
