@@ -321,7 +321,7 @@ printf '%s\n' "Container smoke test passed for $expected_distro"
 CONTAINER_TEST
 }
 
-run_container_test debian:13 debian
-run_container_test fedora:45 fedora
+run_container_test "${DEBIAN_IMAGE:-public.ecr.aws/docker/library/debian:13}" debian
+run_container_test "${FEDORA_IMAGE:-public.ecr.aws/docker/library/fedora:45}" fedora
 
 printf '\nAll container smoke tests passed.\n'
