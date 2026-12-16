@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC1091,SC2034,SC2329
+# shellcheck disable=SC1090,SC1091,SC2016,SC2034,SC2329
 # ---------- Mode ----------
 DRY_RUN="${DRY_RUN:-0}"
 
@@ -21,22 +21,39 @@ run() {
 }
 
 # ---------- Distribution detection ----------
-[ -r /etc/os-release ] || die "/etc/os-release not found; unable to identify the distribution"
+# Detection never exits here, so --help and --list work on any distribution.
+# Commands that change the system call require_platform first.
+OS_RELEASE_FILE="${OS_RELEASE_FILE:-/etc/os-release}"
+PM=""
+PLATFORM_ERROR=""
 
-. /etc/os-release
-
-case " ${ID:-} ${ID_LIKE:-} " in
-  *" debian "*|*" ubuntu "*)           PM=apt ;;
-  *" fedora "*|*" rhel "*|*" centos "*) PM=dnf ;;
-  *) die "Unsupported distribution: ${PRETTY_NAME:-unknown}" ;;
-esac
+if [ -r "$OS_RELEASE_FILE" ]; then
+  . "$OS_RELEASE_FILE"
+  case " ${ID:-} ${ID_LIKE:-} " in
+    *" debian "*|*" ubuntu "*)           PM=apt ;;
+    *" fedora "*|*" rhel "*|*" centos "*) PM=dnf ;;
+    *) PLATFORM_ERROR="Unsupported distribution: ${PRETTY_NAME:-unknown}" ;;
+  esac
+else
+  PLATFORM_ERROR="$OS_RELEASE_FILE not found; unable to identify the distribution"
+fi
 
 # ---------- sudo ----------
 SUDO=()
+SUDO_MISSING=0
 if [ "$(id -u)" -ne 0 ]; then
-  have sudo || die "sudo is not installed and you are not root"
-  SUDO=(sudo)
+  if have sudo; then
+    SUDO=(sudo)
+  else
+    SUDO_MISSING=1
+  fi
 fi
+
+# require_platform: stop unless the distribution is supported and sudo works.
+require_platform() {
+  [ -z "$PLATFORM_ERROR" ] || die "$PLATFORM_ERROR"
+  [ "$SUDO_MISSING" != 1 ] || die "sudo is not installed and you are not root"
+}
 
 # ---------- Architecture ----------
 get_arch() {
@@ -48,10 +65,18 @@ get_arch() {
 }
 
 # ---------- Cross-tool markers ----------
-_STATE_DIR="${_STATE_DIR:-${TMPDIR:-/tmp}/my-setup-state.$$}"
-mkdir -p "$_STATE_DIR"
+# The directory is created on first use and removed by cleanup_state when this
+# process created the name itself (a caller-supplied _STATE_DIR is left alone).
+if [ -z "${_STATE_DIR:-}" ]; then
+  _STATE_DIR="${TMPDIR:-/tmp}/my-setup-state.$$"
+  _STATE_DIR_OWNED=1
+fi
 done_once() { [ -e "$_STATE_DIR/$1" ]; }
-mark_done() { : > "$_STATE_DIR/$1"; }
+mark_done() { mkdir -p "$_STATE_DIR" && : > "$_STATE_DIR/$1"; }
+cleanup_state() {
+  if [ "${_STATE_DIR_OWNED:-0}" = 1 ]; then rm -rf "$_STATE_DIR"; fi
+  return 0
+}
 
 pkg_update() {
   [ "$PM" = apt ] || return 0
@@ -344,6 +369,32 @@ append_once() {
     return 0
   fi
   printf '%s\n' "$line" >> "$file"
+}
+
+# ---------- Shell rc files ----------
+LOCAL_BIN_PATH_LINE='export PATH="$HOME/.local/bin:$PATH"'
+
+# add_to_rc_file <rc> <line> [marker]: append a line to one shell rc file.
+# Skips missing files (never creates them), files that already contain the
+# marker, and symlinks (for example rc files managed by the dotfiles tool):
+# for a symlink the user is told which line to add to the dotfiles themselves.
+add_to_rc_file() {
+  local rc="$1" line="$2" marker="${3:-}"
+  if [ -L "$rc" ]; then
+    warn "$rc is a symlink (managed by dotfiles?) and was not changed; add this line to it yourself: $line"
+    return 0
+  fi
+  [ -f "$rc" ] || return 0
+  if [ -n "$marker" ] && grep -qs -- "$marker" "$rc"; then
+    return 0
+  fi
+  append_once "$rc" "$line"
+}
+
+# add_to_shell_rc <line> [marker]: add_to_rc_file for ~/.zshrc and ~/.bashrc.
+add_to_shell_rc() {
+  add_to_rc_file "$HOME/.zshrc" "$@"
+  add_to_rc_file "$HOME/.bashrc" "$@"
 }
 
 # ---------- Write a root-owned file from stdin ----------

@@ -119,6 +119,5 @@ install_ansible() {
   else
     run pipx install ansible
   fi
-  append_once "$HOME/.zshrc" "export PATH=\"\$HOME/.local/bin:\$PATH\""
-  append_once "$HOME/.bashrc" "export PATH=\"\$HOME/.local/bin:\$PATH\""
+  add_to_shell_rc "$LOCAL_BIN_PATH_LINE" '.local/bin'
 }

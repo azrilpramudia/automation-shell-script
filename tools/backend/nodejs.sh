@@ -22,10 +22,10 @@ install_nodejs() {
     fi
   fi
 
-  local arch asset pattern asset_info url checksum tmp zsh_line bash_line rc
+  local arch asset pattern asset_info url checksum tmp zsh_line bash_line
   case "$(get_arch)" in
     amd64) arch=x64; asset=fnm-linux.zip; pattern='fnm-linux\.zip$' ;;
-    arm64) arch=arm64; asset=fnm-linux-arm64.zip; pattern='fnm-linux-arm64\.zip$' ;;
+    arm64) arch=arm64; asset=fnm-arm64.zip; pattern='fnm-arm64\.zip$' ;;
   esac
 
   log "Installing fnm ${FNM_VERSION} for ${arch}"
@@ -48,15 +48,8 @@ install_nodejs() {
 
   zsh_line="eval \"\$(fnm env --use-on-cd --shell zsh)\""
   bash_line="eval \"\$(fnm env --use-on-cd --shell bash)\""
-  for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
-    [ -f "$rc" ] || continue
-    [ -L "$rc" ] && continue
-    if [ "$rc" = "$HOME/.zshrc" ]; then
-      append_once "$rc" "$zsh_line"
-    else
-      append_once "$rc" "$bash_line"
-    fi
-  done
+  add_to_rc_file "$HOME/.zshrc" "$zsh_line" 'fnm env'
+  add_to_rc_file "$HOME/.bashrc" "$bash_line" 'fnm env'
 
   log "Installing Node.js ${NODEJS_VERSION}"
   if [ "$DRY_RUN" = 1 ]; then

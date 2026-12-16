@@ -5,6 +5,7 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$ROOT/lib/common.sh"
+trap cleanup_state EXIT
 
 shopt -s globstar
 for f in "$ROOT"/tools/**/*.sh; do
@@ -64,6 +65,9 @@ while [ $# -gt 0 ]; do
   shift
 done
 
+# Everything except --list changes the system, so check the platform first.
+[ "$MODE" = list ] || require_platform
+
 # ---------- Select tools to install ----------
 SELECTED=()
 case "$MODE" in
@@ -76,6 +80,24 @@ case "$MODE" in
     ;;
   menu)    mapfile -t SELECTED < <(choose_tools) ;;
 esac
+
+# Trim spaces and drop empty names (for example: --only "go, docker").
+CLEAN=()
+for t in "${SELECTED[@]+"${SELECTED[@]}"}"; do
+  t="${t//[[:space:]]/}"
+  [ -z "$t" ] || CLEAN+=("$t")
+done
+SELECTED=("${CLEAN[@]+"${CLEAN[@]}"}")
+
+# dotfiles replaces ~/.zshrc and ~/.bashrc with symlinks, so it must run first;
+# otherwise lines other tools append to those files would be moved to the backup.
+if printf '%s\n' "${SELECTED[@]+"${SELECTED[@]}"}" | grep -qx dotfiles; then
+  REST=()
+  for t in "${SELECTED[@]}"; do
+    [ "$t" = dotfiles ] || REST+=("$t")
+  done
+  SELECTED=(dotfiles "${REST[@]+"${REST[@]}"}")
+fi
 
 if [ ${#SELECTED[@]} -eq 0 ]; then
   warn "No tools selected."

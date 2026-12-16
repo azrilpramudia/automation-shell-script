@@ -119,7 +119,7 @@ grep -Fq '[dry-run]' "$test_tmp_dir/dry-run-all" || {
 }
 grep -Fq 'fnm v1.39.0' "$test_tmp_dir/dry-run-all" &&
   grep -Fq 'fnm install v26.14.0' "$test_tmp_dir/dry-run-all" &&
-  grep -Fq 'gopls@v0.53.0' "$test_tmp_dir/dry-run-all" || {
+  grep -Fq 'gopls@v0.25.0' "$test_tmp_dir/dry-run-all" || {
     printf 'Pinned Node.js or Go tool versions are missing from dry-run output\n' >&2
     exit 1
   }
@@ -183,6 +183,57 @@ if github_asset_info_from_release "$missing_digest_fixture" 'tool-linux-amd64$' 
   printf 'GitHub asset parser accepted an asset without a digest\n' >&2
   exit 1
 fi
+
+printf '%s\n' "Checking unsupported-distribution handling"
+printf 'ID=arch\nPRETTY_NAME="Arch Linux"\n' > "$test_tmp_dir/os-release-arch"
+OS_RELEASE_FILE="$test_tmp_dir/os-release-arch" ./install.sh --help >/dev/null
+OS_RELEASE_FILE="$test_tmp_dir/os-release-arch" ./install.sh --list >/dev/null
+if OS_RELEASE_FILE="$test_tmp_dir/os-release-arch" ./install.sh --dry-run --only jq >/dev/null 2>&1; then
+  printf 'Installer ran on an unsupported distribution\n' >&2
+  exit 1
+fi
+
+printf '%s\n' "Checking tool ordering, name trimming, and state cleanup"
+order_output="$(./install.sh --dry-run --only "jq, dotfiles" 2>&1)"
+first_tool="$(grep -oE '\[(jq|dotfiles)\]' <<< "$order_output" | head -n1)"
+[[ "$first_tool" == '[dotfiles]' ]] || {
+  printf 'dotfiles did not run first (first tool: %s)\n' "$first_tool" >&2
+  exit 1
+}
+if grep -Fq 'Unknown tool' <<< "$order_output"; then
+  printf 'A tool name with spaces was not trimmed\n' >&2
+  exit 1
+fi
+mkdir -p "$test_tmp_dir/state-tmp"
+TMPDIR="$test_tmp_dir/state-tmp" ./install.sh --dry-run --only vlc >/dev/null
+if compgen -G "$test_tmp_dir/state-tmp/my-setup-state.*" >/dev/null; then
+  printf 'The installer left its state directory behind\n' >&2
+  exit 1
+fi
+
+printf '%s\n' "Checking shell rc file handling"
+rc_home="$test_tmp_dir/rc-home"
+mkdir -p "$rc_home"
+printf '# managed\n' > "$rc_home/target"
+ln -s target "$rc_home/.zshrc"
+printf '# bashrc\n' > "$rc_home/.bashrc"
+HOME="$rc_home" add_to_shell_rc "$LOCAL_BIN_PATH_LINE" '.local/bin' 2>/dev/null
+HOME="$rc_home" add_to_shell_rc "$LOCAL_BIN_PATH_LINE" '.local/bin' 2>/dev/null
+[[ "$(grep -c '\.local/bin' "$rc_home/.bashrc")" -eq 1 ]] || {
+  printf 'PATH line was not added exactly once to .bashrc\n' >&2
+  exit 1
+}
+[[ "$(cat "$rc_home/target")" == '# managed' ]] || {
+  printf 'A symlinked rc file was modified\n' >&2
+  exit 1
+}
+empty_home="$test_tmp_dir/empty-home"
+mkdir -p "$empty_home"
+HOME="$empty_home" add_to_shell_rc "$LOCAL_BIN_PATH_LINE" '.local/bin'
+[[ -z "$(ls -A "$empty_home")" ]] || {
+  printf 'A missing rc file was created\n' >&2
+  exit 1
+}
 
 printf '%s\n' "Installing jq through the installer"
 ./install.sh --only jq

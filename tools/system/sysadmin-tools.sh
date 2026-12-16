@@ -223,11 +223,5 @@ install_tldr() {
   else
     run pipx install tldr
   fi
-  local rc line="export PATH=\"\$HOME/.local/bin:\$PATH\""
-  for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
-    [ -f "$rc" ] || continue    # do not create rc files
-    [ -L "$rc" ] && continue    # do not modify dotfiles-managed symlinks
-    append_once "$rc" "$line"
-  done
-  log "If ~/.local/bin is not in PATH, add it in your dotfiles"
+  add_to_shell_rc "$LOCAL_BIN_PATH_LINE" '.local/bin'
 }

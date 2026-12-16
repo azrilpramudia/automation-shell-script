@@ -34,13 +34,7 @@ install_go() {
   run "${SUDO[@]}" tar -C /usr/local -xzf "$tmp/go.tgz"
 
 # shellcheck disable=SC2016
-  local line='export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"' rc
-  for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
-    [ -f "$rc" ] || continue
-    [ -L "$rc" ] && continue                        
-    grep -qs '/usr/local/go/bin' "$rc" && continue  
-    append_once "$rc" "$line"
-  done
+  add_to_shell_rc 'export PATH="$PATH:/usr/local/go/bin:$HOME/go/bin"' '/usr/local/go/bin'
 
   if [ "$DRY_RUN" != 1 ]; then
     /usr/local/go/bin/go version

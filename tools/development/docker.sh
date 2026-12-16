@@ -33,12 +33,15 @@ EOF
 }
 
 _docker_dnf() {
-  [ "${ID:-}" = fedora ] || {
-    warn "Docker: this script currently supports Fedora only (distribution: ${ID:-?})"
-    return 1
-  }
+  local repo_os
+  case "${ID:-}" in
+    fedora) repo_os=fedora ;;
+    rhel)   repo_os=rhel ;;
+    *)      repo_os=centos   # CentOS, Rocky, AlmaLinux and other clones
+            warn "Docker: using Docker's CentOS repository for ${ID:-this distribution}" ;;
+  esac
   have curl || pkg_install curl
-  run "${SUDO[@]}" curl -fsSL https://download.docker.com/linux/fedora/docker-ce.repo \
+  run "${SUDO[@]}" curl -fsSL "https://download.docker.com/linux/${repo_os}/docker-ce.repo" \
       -o /etc/yum.repos.d/docker-ce.repo
   pkg_install docker-ce docker-ce-cli containerd.io \
               docker-buildx-plugin docker-compose-plugin

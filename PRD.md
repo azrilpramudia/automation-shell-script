@@ -13,7 +13,7 @@ After installing a new operating system, run one command to create a ready-to-us
 ## 3. Targets
 
 - **Official target combinations:** Debian 13 x86_64 and Fedora 45 x86_64. These combinations pass container smoke tests; this is not full-catalog validation.
-- **Other distributions:** `lib/common.sh` recognizes apt-based Debian/Ubuntu and dnf-based Fedora/RHEL/CentOS families to select a package manager. Detection does not mean every distro is supported; other derivatives are not official targets. Individual installers can be narrower—for example, Docker's DNF path accepts Fedora only.
+- **Other distributions:** `lib/common.sh` recognizes apt-based Debian/Ubuntu and dnf-based Fedora/RHEL/CentOS families to select a package manager. Detection does not mean every distro is supported; other derivatives are not official targets. Individual installers can be narrower—for example, Docker's DNF path is verified on Fedora only (RHEL/CentOS clones use Docker's CentOS repository and are untested).
 - **Other architectures:** ARM64 is not an official target. The shared helper recognizes aarch64 for asset selection, but the full tool catalog has not been validated there and some tools are x86_64-only.
 - **Validation status:** Debian 13 x86_64 and Fedora 45 x86_64 container smoke tests cover the `jq` package path and `yq` release-digest verification/install path. Full tool-catalog support is not yet established; see the README for the latest results.
 - **User:** one personal user with `sudo` privileges.

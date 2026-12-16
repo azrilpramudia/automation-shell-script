@@ -11,7 +11,7 @@ register grpcurl "gRPC command-line client"
 register hey "HTTP load-testing tool"
 register lazygit "Terminal UI for Git"
 
-GOPLS_VERSION=v0.53.0
+GOPLS_VERSION=v0.25.0
 DELVE_VERSION=v1.27.2
 GOLANGCI_LINT_VERSION=v2.15.0
 AIR_VERSION=v1.67.4

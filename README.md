@@ -108,7 +108,7 @@ The installer currently registers 132 selectable tool entries; `./install.sh --l
 
 ## Download integrity
 
-Go, Neovim, `kubectl`, Helm, and WinBox use pinned versions with checked-in SHA-256 digests. Node.js is pinned to v26.14.0 through fnm v1.39.0; Go CLI versions are pinned in [`go-tools.sh`](tools/development/go-tools.sh): gopls v0.53.0, Delve v1.27.2, golangci-lint v2.15.0, Air v1.67.4, GoReleaser v2.20.3, sqlc v1.31.1, golang-migrate v4.20.1, grpcurl v1.9.4, hey v0.1.5, and lazygit v0.66.3. GitHub release assets selected by the installer are verified against the SHA-256 digest in the release API metadata; installation fails if the selected asset has no valid digest or the file does not match it. Some other release-based installers still select the latest release, so their digest check does not pin the selected version. When updating a pinned version, update its checksum or Go module version at the same time. Packages installed from apt/dnf repositories continue to use the package manager's signature verification.
+Go, Neovim, `kubectl`, Helm, WinBox, termshark, dive, bandwhich, and MQTT Explorer use pinned versions with checked-in SHA-256 digests. Node.js is pinned to v26.14.0 through fnm v1.39.0; Go CLI versions are pinned in [`go-tools.sh`](tools/development/go-tools.sh): gopls v0.25.0, Delve v1.27.2, golangci-lint v2.15.0, Air v1.67.4, GoReleaser v2.20.3, sqlc v1.31.1, golang-migrate v4.20.1, grpcurl v1.9.4, hey v0.1.5, and lazygit v0.66.3. GitHub release assets selected by the installer are verified against the SHA-256 digest in the release API metadata; installation fails if the selected asset has no valid digest or the file does not match it. Some other release-based installers still select the latest release, so their digest check does not pin the selected version. termshark, dive, bandwhich, and MQTT Explorer are pinned because their upstream releases publish no digest. When updating a pinned version, update its checksum or Go module version at the same time. Set `GITHUB_TOKEN` to avoid the anonymous GitHub API rate limit (60 requests per hour) when installing many GitHub-based tools; `dotfiles` always runs first so it cannot replace shell rc files after other tools edited them. Packages installed from apt/dnf repositories continue to use the package manager's signature verification.
 
 ## Repository structure
 
@@ -170,7 +170,7 @@ GitHub Actions is configured to run Bash syntax checks, ShellCheck, profile vali
 | Debian 13, Fedora 45               | ARM64        | Not officially supported; helper recognizes ARM64, but the full tool catalog is not validated for it.                                  |
 | Other apt-/dnf-based distributions | Any          | Not officially supported or validated. Package-manager detection is not a compatibility guarantee.                                     |
 
-Smoke-test results do not validate the full tool catalog, profiles, hardware, or upgrades. Individual installers may have narrower platform support: for example, the Docker DNF path accepts Fedora only, while some desktop and IoT installers are x86_64-only.
+Smoke-test results do not validate the full tool catalog, profiles, hardware, or upgrades. Individual installers may have narrower platform support: for example, the Docker DNF path is verified on Fedora only (RHEL, CentOS, and clones use Docker's RHEL/CentOS repository and are untested), while some desktop and IoT installers are x86_64-only.
 
 ## Notes and limitations
 
