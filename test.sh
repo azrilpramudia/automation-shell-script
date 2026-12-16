@@ -47,7 +47,9 @@ run_container_test() {
   local expected_distro="$2"
 
   printf '\n==> Testing %s in %s\n' "$expected_distro" "$image"
+  # GITHUB_TOKEN (if set) is forwarded so GitHub API calls are not rate limited.
   "$RUNTIME" run --rm -i \
+    --env GITHUB_TOKEN \
     --volume "$ROOT:/workspace:ro" \
     --workdir /workspace \
     "$image" bash -s -- "$expected_distro" <<'CONTAINER_TEST'
