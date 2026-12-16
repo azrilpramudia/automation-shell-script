@@ -39,6 +39,7 @@ _iot_write_desktop_entry() {
 
 _iot_install_appimage() {
   local app_name="$1" repository="$2" pattern="$3" filename="$4" desktop_file="$5" categories="$6"
+  local pinned_url="${7:-}" pinned_checksum="${8:-}"  # optional: for releases without a GitHub digest
   local app_dir="$HOME/.local/opt/my-setup" appimage="$HOME/.local/opt/my-setup/$filename"
 
   _iot_install_appimage_runtime
@@ -52,8 +53,13 @@ _iot_install_appimage() {
     local asset_info url checksum tmp
     have curl || pkg_install curl
     have sha256sum || pkg_install coreutils
-    asset_info="$(github_latest_asset_info "$repository" "$pattern")" || return 1
-    IFS=$'\t' read -r url checksum <<< "$asset_info"
+    if [ -n "$pinned_url" ]; then
+      url="$pinned_url"
+      checksum="$pinned_checksum"
+    else
+      asset_info="$(github_latest_asset_info "$repository" "$pattern")" || return 1
+      IFS=$'\t' read -r url checksum <<< "$asset_info"
+    fi
     tmp="$(mktemp -d)"
     # shellcheck disable=SC2064
     trap "rm -rf '$tmp'" EXIT
@@ -92,7 +98,9 @@ install_mqtt_explorer() {
 
   _iot_install_appimage "MQTT Explorer" thomasnordquist/MQTT-Explorer \
     "MQTT-Explorer-[0-9]+(\.[0-9]+){1,2}\.AppImage$" \
-    mqtt-explorer.AppImage mqtt-explorer.desktop "Network"
+    mqtt-explorer.AppImage mqtt-explorer.desktop "Network" \
+    https://github.com/thomasnordquist/MQTT-Explorer/releases/download/v0.3.5/MQTT-Explorer-0.3.5.AppImage \
+    61fcf8dbe755231df1c083a6625b69e5ef6b6246be2ac92f42ec495550606e0e
 }
 
 install_winbox() {
