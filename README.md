@@ -183,6 +183,7 @@ Smoke-test results do not validate the full tool catalog, profiles, hardware, or
 - Containerlab requires Docker. GNS3, EVE-NG, Cisco Packet Tracer, and Docker Compose monitoring/configuration-backup stacks are not installed by the `network` profile.
 - The `sysadmin` profile installs UFW on Debian-family systems and Firewalld on Fedora without changing firewall rules. It does not explicitly enable SSH, Fail2ban, Cockpit, or libvirt services, although a package manager may start a service during installation. Virtualization user groups and Cockpit socket activation require manual setup.
 - Fedora requires RPM Fusion for full VLC codec support (or use Flatpak).
+- `./test.sh` pulls its Debian and Fedora images from the public ECR mirror of Docker Hub official images. Override them with `DEBIAN_IMAGE` and `FEDORA_IMAGE` if needed.
 
 ## License
 
